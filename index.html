@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Mes lectures</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https://covers.openlibrary.org https://archive.org https://*.archive.org;connect-src 'self' https://openlibrary.org https://catalogue.bnf.fr;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="description" content="Suivi de lecture : bibliothèque, pages par jour, par mois et par année.">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fbe4e9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2e151e" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mes lectures">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:Figtree;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+:root{color-scheme:light dark;--bg:light-dark(#fbe4e9,#2e151e);--card:light-dark(#fff6f8,#43212d);--ink:light-dark(#4e1529,#fde8ed);--soft:light-dark(#8a4a5f,#dba9b8);--line:light-dark(#efc6d0,#613343);--rose:light-dark(#c23f69,#f58fae);--on:light-dark(#fff,#3a0f1e);--pale:light-dark(#f6d0d9,#582c3b);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+main{max-width:720px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 24px}
+h1,h2,.big,.cover b{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:32px}h2{font-size:21px;margin:28px 0 12px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;border-radius:22px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg)}.quiet{border:1px solid var(--line);background:var(--card)}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px;font-size:16px}
+label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label input,label select,label textarea{color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.grow{flex:1}.soft{color:var(--soft);font-size:14px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;min-height:44px}
+/* aujourd'hui */
+.today{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:end}
+.shelf{display:flex;align-items:flex-end;gap:7px;height:176px}
+.spine{width:34px;border-radius:7px;background:var(--pale);position:relative;overflow:hidden;padding:0;min-height:0}
+.spine i{position:absolute;inset:auto 0 0;border-radius:0}
+.big{font-size:72px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--pale);overflow:hidden}.bar i{display:block;height:100%;background:var(--rose);border-radius:5px;transition:width .3s}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 0;border-block:1px solid var(--line)}
+.facts div{padding:12px 4px 12px 12px;border-left:1px solid var(--line)}.facts div:first-child{border:0;padding-left:0}
+.facts b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.book{display:grid;grid-template-columns:72px 1fr;gap:14px;background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.cover{width:72px;aspect-ratio:2/3;border-radius:5px 9px 9px 5px;padding:8px 7px 7px 11px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 4px 0 0 #0000001f;text-align:left;overflow:hidden;min-height:0}
+.cover{position:relative}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.cover img.ok{opacity:1}.pick{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;padding:0 16px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}.pick input{position:absolute;width:1px;height:1px;min-height:0;opacity:0}.pick:focus-within{outline:3px solid var(--rose);outline-offset:2px}
+.cover b{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.cover small{font:500 8.5px/1.15 Figtree,sans-serif;max-height:2.4em;overflow:hidden;opacity:.92}
+.c0{background:#b83b63}.c1{background:#d76d8a}.c2{background:#8e3a58}.c3{background:#f0b5c3;color:#4e1529}.c4{background:#6d2440}.c5{background:#e893a8;color:#4e1529}
+.t{font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.link{padding:0;min-height:0;text-align:left;border-radius:4px;font-weight:inherit}.t.link{font-weight:700}#hits{padding-top:14px}
+.steps{display:flex;gap:8px;margin-top:12px}.steps button{padding:0 14px}.steps form{display:flex;flex:1;gap:6px}.steps input{min-height:44px;border-radius:22px;padding:8px 14px;text-align:center}
+.seg{display:flex;background:var(--pale);border-radius:22px;padding:3px}.seg button{flex:1;min-height:38px;padding:0 10px;font-size:15px;white-space:nowrap}.seg [aria-pressed=true]{background:var(--card)}
+/* recherche */
+.search{position:relative}.search input{padding-left:48px;min-height:54px;border-radius:27px;font-size:17px}.search svg{position:absolute;left:17px;top:16px;pointer-events:none}
+.hit{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.hit .row{margin-top:10px;gap:8px}.hit .row button{padding:0 13px;font-size:15px}
+.everywhere{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--rose);color:var(--on);border-radius:var(--r);padding:12px 16px;margin:0 0 14px;min-height:60px}
+.wait{height:4px;background:var(--pale);border-radius:2px;overflow:hidden;margin:12px 0}.wait i{display:block;width:35%;height:100%;background:var(--rose);animation:go 1.4s ease-in-out infinite alternate}@keyframes go{to{transform:translateX(186%)}}
+/* bibliothèque */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:20px 14px;margin-top:18px}
+.grid button{padding:0;border-radius:8px;text-align:left;display:block;font-weight:500}.grid .cover{width:100%;padding:12px 10px 10px 16px}.grid .cover b{font-size:16px}.grid .cover small{font-size:11.5px}
+.grid span{display:block;font-size:13.5px;margin-top:7px;color:var(--soft)}
+/* suivi */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal small{text-align:center;color:var(--soft);font-size:13px;padding-bottom:2px}
+.day{min-height:52px;border-radius:12px;padding:5px 0 3px;background:var(--card);font-weight:500;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.day b{font-size:16px;font-variant-numeric:tabular-nums}.day.now{box-shadow:0 0 0 2px var(--ink)}.day.on{outline:3px solid var(--rose)}.day:disabled{opacity:.45;cursor:default}
+.year{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:190px}
+.year button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;padding:0;border-radius:8px;font-size:12px;font-weight:500}
+.year i{width:100%;max-width:30px;border-radius:7px;background:var(--pale);min-height:7px}.year i.has{background:var(--rose)}.year [aria-pressed=true]{font-weight:700;text-decoration:underline}
+.log{display:grid;grid-template-columns:54px 1fr auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+/* navigation */
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:150px;border-radius:14px;padding:4px 2px;font-size:13px;font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:2px}nav [aria-current]{color:var(--rose)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;border-radius:26px 26px 0 0;margin:auto auto 0;max-height:92dvh;overflow:auto}dialog::backdrop{background:#3a0f1e88}
+.sheet{padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.stars{display:flex}.stars button{padding:0;width:44px;font-size:28px;line-height:1;color:var(--line)}.stars .on{color:var(--rose)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#toast{position:fixed;left:16px;right:16px;bottom:92px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:52px}#toast button{color:inherit;text-decoration:underline}
+.note{background:var(--pale);border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:14px}.empty{text-align:center;padding:36px 12px}.empty button{margin-top:16px}
+@media(min-width:720px){dialog{margin:auto;border-radius:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"><header class="top"><h1 id="title">Mes lectures</h1></header>
+<div id="note" class="note" hidden></div><div id="view"><p class="soft">Ouverture de ta bibliothèque…</p></div>
+<div id="searchview" hidden>
+<form class="search" id="sform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Titre, auteur…" aria-label="Chercher un livre"></form>
+<div id="hits"></div></div></main>
+<nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast" hidden role="status"><span class="grow"></span><button id="undo">Annuler</button></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ICON={read:'<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2v14"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',lib:'<rect x="4" y="4" width="4" height="16" rx="1"/><rect x="8" y="4" width="4" height="16" rx="1"/><path d="m14 5 3.8-1 4 15-3.8 1z"/>',stats:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const svg=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const TABS={read:'Lecture',find:'Recherche',lib:'Bibliothèque',stats:'Suivi'},HASH={read:'lecture',find:'recherche',lib:'bibliotheque',stats:'suivi'};
+const STATUS={todo:'À lire',reading:'En cours',done:'Lu',stopped:'Abandonné'};
+const pad=n=>String(n).padStart(2,'0'),dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>dayKey(new Date()),dateOf=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));
+const shift=(k,n)=>{const d=dateOf(k);d.setDate(d.getDate()+n);return dayKey(d)};
+const fmt=(k,o)=>dateOf(k).toLocaleDateString('fr-FR',o),num=n=>Number(n).toLocaleString('fr-FR'),pl=(n,a,b=a+'s')=>num(n)+' '+(n<2?a:b),cap=s=>s[0].toUpperCase()+s.slice(1);
+const plain=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pct=b=>b.pages?Math.min(100,Math.round(b.page/b.pages*100)):0;
+const hue=b=>[...plain(b.title)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%6;
+/* Couvertures en direct depuis Open Library. b.cov : « o » + numéro de couverture, ou « i » + ISBN séparés par des virgules. b.img : photo ajoutée à la main. */
+const known=new Map(),soft=new Set(),loaded=new Set(),failed=new Set(),bookKey=(t,a)=>plain(t)+'|'+plain(a).split(' ').at(-1);
+const OL='https://covers.openlibrary.org/b/',covOf=b=>{if(b.cov)return b.cov;const k=bookKey(b.title,b.author);return known.get(k+b.lang)??known.get(k)??''};
+const srcs=b=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(b.img??'')?[b.img]:(c=>/^o\d+$/.test(c)?[OL+'id/'+c.slice(1)+'-M.jpg']:/^i[\dX,]+$/.test(c)?c.slice(1).split(',').map(i=>OL+'isbn/'+i+'-M.jpg?default=false'):[])(covOf(b)).filter(u=>!failed.has(u));
+const cover=b=>{const[u,...next]=srcs(b);return`<div class="cover c${hue(b)}" aria-hidden="true"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${u?`<img src="${u}" alt="" loading="lazy" decoding="async" ${loaded.has(u)?'class="ok"':''} data-next="${next.join(' ')}">`:''}</div>`};
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.matches('.cover img'))return;if(i.naturalWidth<20)return miss(i);loaded.add(i.getAttribute('src'));i.classList.add('ok')},true);
+document.addEventListener('error',e=>{if(e.target.matches?.('.cover img'))miss(e.target)},true);
+const miss=i=>{if(navigator.onLine)failed.add(i.getAttribute('src'));const[u,...n]=i.dataset.next.split(' ').filter(Boolean);if(u){i.dataset.next=n.join(' ');i.src=u}else i.remove()};
+
+/* ---------- données : books {id: livre}, months {"2026-12": {days: {d24: [séances]}}}, prefs ---------- */
+let books={},months={},prefs={daily:20,yearly:12,unit:'p'},tab='read',libTab='reading',libQ='',month=today().slice(0,7),picked=today(),ready=false,writable=false;
+const KEY='mes-lectures-v1';
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({books,months,prefs}));return true}catch{say('Pas enregistré : la mémoire de l’application est pleine. Retire des photos de couverture.');return false}};
+const store={book:persist,month:persist,prefs:persist};
+const note=t=>{$('#note').textContent=t;$('#note').hidden=!t};
+const locked=()=>{if(writable)return false;say('Ta bibliothèque se charge encore. Réessaie dans un instant.');return true};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){books=s.books??{};months=s.months??{};prefs={...prefs,...s.prefs}}}catch(e){console.error(e)}};
+const start=()=>{load();ready=writable=true;navigator.storage?.persist?.().catch(()=>{});draw();findCovers()};
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+
+/* ---------- sauvegarde ---------- */
+const clean=d=>{if(!d||typeof d!=='object'||!d.books||typeof d.books!=='object')throw Error('format');const s=(v,n)=>String(v??'').slice(0,n),n=(v,m)=>Math.max(0,Math.min(m,Math.round(+v)||0)),day=v=>/^\d{4}-\d\d-\d\d$/.test(v??'')?v:null,B={},M={};
+  for(const[id,b]of Object.entries(d.books)){if(!/^[\w-]{1,60}$/.test(id)||!b?.title)continue;const pages=n(b.pages,20000)||300;B[id]={id,title:s(b.title,160),author:s(b.author,100),pages,guess:!!b.guess,lang:s(b.lang,30),genre:s(b.genre,60),self:!!b.self,page:n(b.page,pages),rating:n(b.rating,5),notes:s(b.notes,5000),added:day(b.added)??today(),status:Object.hasOwn(STATUS,b.status)?b.status:'todo',start:day(b.start),end:day(b.end),at:n(b.at,9e15)};
+    if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(b.img??''))B[id].img=b.img;if(/^(o\d+|i[\dX,]+)$/.test(b.cov??''))B[id].cov=b.cov;if(b.before)B[id].before=true}
+  for(const[m,v]of Object.entries(d.months??{})){if(!/^\d{4}-\d\d$/.test(m))continue;const days={};for(const[k,l]of Object.entries(v?.days??{}))if(/^d\d\d$/.test(k)&&Array.isArray(l))days[k]=l.filter(x=>x&&+x.n>0).map(x=>({b:s(x.b,60),t:s(x.t,160),n:n(x.n,20000),from:n(x.from,20000),to:n(x.to,20000),h:/^\d\d:\d\d$/.test(x.h??'')?x.h:''}));M[m]={days}}
+  return{books:B,months:M,prefs:{daily:n(d.prefs?.daily,5000)||20,yearly:n(d.prefs?.yearly,5000)||12,unit:d.prefs?.unit==='%'?'%':'p'}}};
+const restore=text=>{let d;try{d=clean(JSON.parse(text))}catch{say('Cette sauvegarde n’est pas lisible.');return}
+  const old=structuredClone({books,months,prefs});books={...books,...d.books};for(const m in d.months)months[m]={days:{...months[m]?.days,...d.months[m].days}};prefs=d.prefs;
+  const undo=()=>{({books,months,prefs}=old);persist()};if(!persist()){undo();return}dlg.close();draw();findCovers();say(pl(Object.keys(d.books).length,'livre récupéré','livres récupérés'),undo)};
+const backup=async()=>{const f=new File([JSON.stringify({books,months,prefs})],'mes-lectures-'+today()+'.json',{type:'application/json'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});say('Sauvegarde prête')}catch(e){if(e.name!=='AbortError')say('La sauvegarde n’a pas abouti. Réessaie.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('Sauvegarde téléchargée')};
+
+const sessions=k=>months[k.slice(0,7)]?.days?.['d'+k.slice(8)]??[],pagesOn=k=>sessions(k).reduce((a,s)=>a+s.n,0);
+const setDay=(k,list)=>{const m=k.slice(0,7);months[m]??={days:{}};months[m].days['d'+k.slice(8)]=list;store.month(m)};
+const daysIn=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),monthPages=m=>Object.values(months[m]?.days??{}).flat().reduce((a,s)=>a+s.n,0);
+const all=()=>Object.values(books),of=s=>all().filter(b=>b.status===s),finished=p=>of('done').filter(b=>b.end?.startsWith(p));
+const streak=()=>{let k=today(),n=0;if(!pagesOn(k))k=shift(k,-1);while(pagesOn(k)>0&&n<4000){n++;k=shift(k,-1)}return n};
+const firstDay=()=>{const m=Object.keys(months).filter(monthPages).sort()[0];if(!m)return null;for(let i=1;i<=daysIn(m);i++)if(pagesOn(m+'-'+pad(i))>0)return m+'-'+pad(i)};
+const average=()=>{const f=firstDay();if(!f)return 0;let n=0,sum=0;for(let k=today();n<30&&k>=f;k=shift(k,-1)){n++;sum+=pagesOn(k)}return n?Math.round(sum/n):0};
+let last=null,toastTimer;
+const say=(t,undo=null)=>{last=undo;$('#toast span').textContent=t;$('#undo').hidden=!undo;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,undo?7000:4000)};
+$('#undo').onclick=()=>{$('#toast').hidden=true;last?.();last=null;draw()};
+
+const readTo=(id,to,day=today())=>{if(locked())return;const b=books[id];to=Math.max(0,Math.min(b.pages,Math.round(to)));const n=to-b.page;if(!n)return;
+  const before={...b},list=sessions(day),prev=structuredClone(list),now=new Date(),h=day===today()?pad(now.getHours())+':'+pad(now.getMinutes()):'',mins=t=>+t.slice(0,2)*60+ +t.slice(3),z=list.at(-1);
+  /* une correction vers l'arrière retire des pages du jour, sans passer sous zéro */
+  let next;if(n<0){let cut=-n;next=structuredClone(list);for(let i=next.length-1;i>=0&&cut>0;i--)if(next[i].b===id){const c=Math.min(cut,next[i].n);next[i].n-=c;next[i].to=(next[i].to??0)-c;cut-=c}next=next.filter(s=>s.n>0)}
+  else next=z&&z.b===id&&z.to===b.page&&mins(h)-mins(z.h)<30?[...list.slice(0,-1),{...z,n:z.n+n,to}]:[...list,{b:id,t:b.title,n,from:b.page,to,h}];
+  const end=to>=b.pages;books[id]={...b,page:to,status:end?'done':'reading',start:b.start??day,end:end?day:null,at:Date.now()};
+  setDay(day,next);store.book(id);draw();
+  say(end?'Bravo, « '+b.title+' » est terminé.':n>0?pl(n,'page ajoutée','pages ajoutées'):'Page corrigée',()=>{books[id]=before;setDay(day,prev);store.book(id)});
+  if(end)openBook(id)};
+const save=(id,patch)=>{if(locked())return false;books[id]={...books[id],...patch,at:Date.now()};store.book(id);draw();return true};
+const setStatus=(b,s)=>s==='done'?{status:s,page:b.pages,end:b.end??today()}:s==='reading'?{status:s,page:b.page>=b.pages?0:b.page,start:b.start??today(),end:null}:{status:s,end:null,...(s==='todo'?{page:0}:{})};
+const owned=h=>all().find(b=>plain(b.title)===plain(h.title)&&(!h.author||!b.author||plain(b.author).split(' ').at(-1)===plain(h.author).split(' ').at(-1)));
+const add=(h,s)=>{if(locked())return;const id=newId(),b={title:h.title.slice(0,160),author:(h.author??'').slice(0,100),pages:h.pages>0?Math.min(20000,Math.round(h.pages)):300,guess:!(h.pages>0),lang:h.lang??'',genre:h.genre??'',cov:h.cov??'',self:!!h.self,page:0,rating:0,notes:'',added:today()};
+  books[id]={...b,id,...setStatus(b,s),...(s==='done'?{end:null,before:true}:{}),at:Date.now()};store.book(id);draw();findCovers();
+  if(s==='done')openBook(id);else say('« '+b.title+' » ajouté : '+STATUS[s].toLowerCase(),()=>{delete books[id];store.book(id)})};
+
+/* ---------- écrans ---------- */
+const empty=(t,s,b='Chercher un livre')=>`<div class="empty"><h2 style="margin:0 0 6px">${t}</h2><p class="soft">${s}</p><button class="main" data-go="find">${b}</button></div>`;
+const views={
+read(){const n=pagesOn(today()),list=of('reading').sort((a,b)=>b.at-a.at),y=today().slice(0,4),pc=prefs.unit==='%',yd=finished(y).length,spines=list.slice(0,4);
+  const heights=[176,158,168,148];
+  return`<section class="today"><div class="shelf">${[0,1,2,3].slice(0,Math.max(3,spines.length)).map(i=>{const b=spines[i];return b?`<button class="spine" style="height:${heights[i]}px" data-open="${b.id}" aria-label="${esc(b.title)}, ${pct(b)} %"><i class="c${hue(b)}" style="height:${pct(b)}%"></i></button>`:`<div class="spine" style="height:${heights[i]}px"></div>`}).join('')}</div>
+  <div><p class="soft">${cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</p><p class="big">${num(n)}</p><p style="margin-bottom:10px">${n<2?'page lue':'pages lues'} sur ${prefs.daily}</p><div class="bar"><i style="width:${Math.min(100,n/prefs.daily*100)}%"></i></div></div></section>
+  <div class="facts"><div><b>${num(average())}</b><span class="soft">pages par jour</span></div><div><b>${streak()}</b><span class="soft">${streak()<2?'jour':'jours'} de suite</span></div><div><b>${yd}<span class="soft">/${prefs.yearly}</span></b><span class="soft">livres en ${y}</span></div></div>
+  <div class="row" style="justify-content:space-between;margin:26px 0 12px"><h2 style="margin:0">En cours</h2><div class="seg" style="width:150px"><button data-unit="p" aria-pressed="${!pc}">Pages</button><button data-unit="%" aria-pressed="${pc}">%</button></div></div>
+  ${list.map(b=>`<article class="book">${cover(b)}<div><button class="link t" data-open="${b.id}">${esc(b.title)}</button><p class="soft">${esc(b.author)}</p>
+  <div class="row" style="margin:8px 0 5px;justify-content:space-between;font-size:14.5px"><span>${num(b.page)} / ${num(b.pages)} pages</span><b>${pct(b)} %</b></div><div class="bar"><i style="width:${pct(b)}%"></i></div></div>
+  <div class="steps" style="grid-column:1/-1;margin:0"><form data-to="${b.id}"><input id="to-${b.id}" inputmode="numeric" pattern="[0-9]*" placeholder="${pc?'À quel % ?':'Quelle page ?'}" aria-label="${pc?'Pourcentage atteint':'Page atteinte'}, ${esc(b.title)}"><button class="quiet">OK</button></form>${(pc?[1,5]:[1,10]).map((s,i)=>`<button class="${i?'main':'quiet'}" data-plus="${b.id}" data-n="${s}">+${s}${pc?' %':''}</button>`).join('')}</div></article>`).join('')||empty('Aucun livre en cours','Cherche ton livre du moment pour commencer.')}
+  <button class="quiet" id="goals" style="margin-top:8px">Objectifs et sauvegarde</button>`},
+lib(){const q=plain(libQ),list=of(libTab).filter(b=>!q||plain(b.title+' '+b.author+' '+b.genre).includes(q)).sort((a,b)=>(b.end??'').localeCompare(a.end??'')||b.at-a.at);
+  return`<div class="seg">${['reading','todo','done','stopped'].filter(s=>s!=='stopped'||of(s).length).map(s=>`<button data-lib="${s}" aria-pressed="${s===libTab}">${{done:'Lus',stopped:'Arrêtés'}[s]??STATUS[s]} ${of(s).length}</button>`).join('')}</div>
+  ${of(libTab).length>8||libQ?`<input id="libq" type="search" placeholder="Filtrer par titre, auteur ou genre" aria-label="Filtrer" value="${esc(libQ)}" style="margin-top:14px">`:''}
+  ${list.length?`<div class="grid">${list.map(b=>`<button data-open="${b.id}" aria-label="${esc(b.title)}">${cover(b)}<span>${b.status==='done'?(b.rating?'★'.repeat(b.rating):b.end?cap(fmt(b.end,{month:'short',year:'numeric'})):'Lu'):b.status==='todo'?num(b.pages)+' pages':pct(b)+' %'}</span></button>`).join('')}</div>`:libQ?'<p class="soft" style="padding:24px 0">Aucun livre ne correspond.</p>':empty({reading:'Aucun livre en cours',todo:'Aucun livre à lire',done:'Aucun livre lu',stopped:'Aucun livre arrêté'}[libTab],{done:'Ajoute aussi ceux que tu as lus avant.'}[libTab]??'Trouve-le dans la recherche.')}`},
+stats(){const y=month.slice(0,4),t=today(),ms=Array.from({length:12},(_,i)=>y+'-'+pad(i+1)),tot=ms.map(monthPages),top=Math.max(1,...tot),n=daysIn(month),first=(dateOf(month+'-01').getDay()+6)%7,mp=monthPages(month),read=Array.from({length:n},(_,i)=>pagesOn(month+'-'+pad(i+1))),best=Math.max(0,...read),ended=finished(month);
+  const s=sessions(picked);
+  return`<div class="row" style="justify-content:space-between"><button class="quiet" data-month="-1" aria-label="Mois précédent">‹</button><h2 style="margin:0">${cap(fmt(month+'-01',{month:'long',year:'numeric'}))}</h2><button class="quiet" data-month="1" aria-label="Mois suivant" ${month>=t.slice(0,7)?'disabled style="opacity:.35"':''}>›</button></div>
+  <div class="cal" style="margin-top:14px">${['L','M','M','J','V','S','D'].map(d=>`<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${read.map((v,i)=>{const k=month+'-'+pad(i+1),a=v?Math.round(22+Math.min(1,v/prefs.daily)*50):0;return`<button class="day${k===t?' now':''}${k===picked?' on':''}" data-day="${k}" ${k>t?'disabled':''} aria-label="${fmt(k,{day:'numeric',month:'long'})}, ${pl(v,'page')}" ${v?`style="background:color-mix(in oklab,var(--rose) ${Math.round(a*.62)}%,var(--card))"`:''}>${i+1}<b>${v||'&nbsp;'}</b></button>`}).join('')}</div>
+  ${picked.startsWith(month)?`<h2>${cap(fmt(picked,{weekday:'long',day:'numeric',month:'long'}))}</h2>${s.length?s.map((x,i)=>`<div class="log"><span class="soft">${esc(x.h)}</span><span>${esc(books[x.b]?.title??x.t)}</span><b>${pl(x.n,'page')}</b></div>`).join(''):'<p class="soft">Aucune page notée ce jour-là.</p>'}${of('reading').length&&picked<=t&&picked!==t?`<button class="quiet" id="late" style="margin-top:12px">Ajouter des pages à ce jour</button>`:''}`:''}
+  <div class="facts" style="margin-top:26px"><div><b>${num(mp)}</b><span class="soft">pages ce mois</span></div><div><b>${num(best)}</b><span class="soft">meilleur jour</span></div><div><b>${ended.length}</b><span class="soft">${ended.length<2?'livre fini':'livres finis'}</span></div></div>
+  ${ended.map(b=>`<div class="log" style="grid-template-columns:1fr auto"><button class="link" data-open="${b.id}">${esc(b.title)}</button><span class="soft">${fmt(b.end,{day:'numeric',month:'short'})}</span></div>`).join('')}
+  <div class="row" style="justify-content:space-between;margin:30px 0 14px"><button class="quiet" data-year="-1" aria-label="Année précédente">‹</button><h2 style="margin:0">${y}</h2><button class="quiet" data-year="1" aria-label="Année suivante" ${y>=t.slice(0,4)?'disabled style="opacity:.35"':''}>›</button></div>
+  <div class="year">${ms.map((m,i)=>`<button data-to-month="${m}" aria-pressed="${m===month}" ${m>t.slice(0,7)?'disabled':''} aria-label="${fmt(m+'-01',{month:'long'})}, ${pl(tot[i],'page')}"><span>${tot[i]?(tot[i]>999?(tot[i]/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+'k':tot[i]):''}</span><i class="${tot[i]?'has':''}" style="height:${tot[i]/top*70}%"></i>${'JFMAMJJASOND'[i]}</button>`).join('')}</div>
+  <p style="margin-top:14px">${pl(tot.reduce((a,b)=>a+b),'page')} et ${pl(finished(y).length,'livre')} en ${y}, pour un objectif de ${prefs.yearly}.</p>`}};
+const draw=()=>{if(!ready)return;const f=document.activeElement,keep=f?.id&&$('#view').contains(f)?[f.id,f.value,f.selectionStart]:null,typed=[...document.querySelectorAll('#view [data-to] input')].filter(i=>i.value&&i.id!==keep?.[0]).map(i=>[i.id,i.value]);
+  $('#title').textContent={read:'Mes lectures',find:'Trouver un livre',lib:'Ma bibliothèque',stats:'Mon suivi'}[tab];
+  $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-go="${k}" ${k===tab?'aria-current="page"':''}>${svg(k)}${v}</button>`).join('');
+  $('#searchview').hidden=tab!=='find';$('#view').hidden=tab==='find';
+  if(tab==='find')drawHits();else $('#view').innerHTML=views[tab]();
+  for(const[i,v]of typed){const e=document.getElementById(i);if(e)e.value=v}
+  if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}};
+const go=t=>{tab=t;history.replaceState(null,'','#'+HASH[t]);draw();scrollTo(0,0);if(t==='find')$('#q').focus()};
+
+/* ---------- recherche : le catalogue intégré répond tout de suite, puis Open Library et la BnF en direct ---------- */
+let catalog=[],web=null,state='',ctl=null,timer;
+fetch('books.json').then(r=>r.json()).then(d=>{catalog=d.map(([title,author,pages,year,lang,genre,orig,at])=>{if(at)for(const[k,own]of[[bookKey(title,author)+lang,1],[bookKey(title,author),1],[bookKey(orig||title,author),0]])if(!known.has(k)||own&&soft.has(k)){known.set(k,'o'+at);own?soft.delete(k):soft.add(k)}return{cov:at?'o'+at:'',title,author,pages,year,lang,genre,k:plain(title+' '+(orig??'')+' '+author),tk:plain(title)}});draw();findCovers()}).catch(e=>console.error(e));
+const near=q=>{const w=plain(q).split(' ').filter(Boolean),p=plain(q);if(!p)return[];const out=[];
+  catalog.forEach((b,i)=>{if(w.every(x=>(' '+b.k).includes(' '+x)))out.push([b.tk===p?0:b.tk.startsWith(p)?1:2,i,b])});return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,25).map(x=>x[2])};
+let shown=[];
+const hit=(h,i)=>{const own=owned(h);return`<article class="hit">${cover(h)}<div><p class="t">${esc(h.title)}</p><p>${esc(h.author)}</p><p class="soft">${esc([h.pages?num(h.pages)+' pages':'Pages inconnues',h.year,h.lang,h.genre,h.self?'Auto-édité':''].filter(Boolean).join(' · '))}</p>
+  ${own?`<div class="row"><button class="quiet" data-open="${own.id}">${STATUS[own.status]} : ouvrir</button></div>`:`<div class="row wrap"><button class="main" data-add="reading" data-i="${i}">Je le lis</button><button class="quiet" data-add="todo" data-i="${i}">À lire</button><button class="quiet" data-add="done" data-i="${i}">Déjà lu</button></div>`}</div></article>`};
+const drawHits=()=>{const q=$('#q').value.trim(),p=plain(q),w=p.split(' '),mine=web?.q===q?web.list:[],seen=new Set();
+  const rank=h=>{const t=plain(h.title);return t===p?0:t.startsWith(p)?1:w.every(x=>(' '+t+' '+plain(h.author)).includes(' '+x))?2:3};
+  shown=!q?catalog.filter(b=>b.lang==='Français').slice(0,12):[...near(q),...mine].filter(h=>{const k=bookKey(h.title,h.author)+h.lang;return!seen.has(k)&&seen.add(k)}).map((h,i)=>[rank(h),i,h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,40).map(x=>x[2]);
+  $('#hits').innerHTML=!q?`<p class="soft" style="margin:16px 4px">Livres français et anglais, de tous genres. Tu peux aussi taper un ISBN.</p>${catalog.length?'<h2>Souvent lus</h2>':''}${shown.map(hit).join('')}`:
+  `${state==='busy'?'<p class="soft" style="margin:14px 4px 0" role="status">Recherche en direct…</p><div class="wait"><i></i></div>':''}${state.startsWith('!')?`<p class="note" style="margin-top:14px">${esc(state.slice(1))}</p>`:''}
+  ${shown.map(hit).join('')}<div class="hit" style="display:block"><p class="t">Pas dans la liste ?</p><p class="soft">Certains livres auto-édités n’y sont pas.</p><button class="quiet" id="manual" style="margin-top:10px">Saisir ce livre moi-même</button></div>`};
+const GENRES=[['fantasy','Fantasy'],['science fiction','Science-fiction'],['young adult','Young adult'],['horror','Horreur'],['thriller','Thriller'],['mystery','Policier'],['detective','Policier'],['romance','Romance'],['love stories','Romance'],['historical fiction','Roman historique'],['comic','BD'],['manga','Manga'],['poetry','Poésie'],['biography','Biographie'],['self-help','Développement personnel'],['philosophy','Philosophie'],['juvenile','Jeunesse'],['fiction','Roman'],['history','Histoire']];
+const genreOf=l=>{const s=(l??[]).join('|').toLowerCase();return GENRES.find(g=>s.includes(g[0]))?.[1]??''},LANG={fre:'Français',eng:'Anglais'};
+const get=async(u,signal,again=true)=>{try{return await get1(u,signal)}catch(e){if(!again||signal.aborted||!navigator.onLine)throw e;await new Promise(r=>setTimeout(r,900));return get(u,signal,false)}},get1=async(u,signal)=>{const r=await fetch(u,{signal:AbortSignal.any?.([signal,AbortSignal.timeout(15000)])??signal});if(!r.ok)throw Error('HTTP '+r.status);return r};
+const isbnOf=q=>{const n=q.replace(/[\s-]/g,'').toUpperCase();return/^(97[89]\d{10}|\d{9}[\dX])$/.test(n)?n:''};
+const fromOL=async(q,signal,limit=20)=>{const n=isbnOf(q),d=await(await get('https://openlibrary.org/search.json?'+new URLSearchParams({q:n?'isbn:'+n:q,limit,lang:'fr',fields:'key,title,author_name,cover_i,language,number_of_pages_median,first_publish_year,subject,editions,editions.key,editions.title,editions.language,editions.cover_i'}),signal)).json(),out=[];
+  for(const w of d.docs??[]){const e=w.editions?.docs?.[0],l=e?.language?.[0]??(w.language?.length===1?w.language[0]:''),g={author:w.author_name?.[0]??'',pages:w.number_of_pages_median>0?w.number_of_pages_median:0,year:w.first_publish_year??'',genre:genreOf(w.subject)},c=[e?.cover_i,w.cover_i].find(x=>x>0);
+    if(e?.title&&(LANG[l]||!l))out.push({...g,title:e.title,lang:LANG[l]??'',cov:c?'o'+c:''});
+    if(w.title&&(!e||plain(e.title)!==plain(w.title))&&(!w.language||w.language.includes('eng')))out.push({...g,title:w.title,lang:'Anglais',cov:w.cover_i>0?'o'+w.cover_i:''})}
+  return out};
+const fromBnF=async(q,signal)=>{const n=isbnOf(q),t=n?`bib.isbn adj "${n}"`:`bib.anywhere all "${plain(q)}" and bib.doctype any "a"`;
+  const x=new DOMParser().parseFromString(await(await get('https://catalogue.bnf.fr/api/SRU?'+new URLSearchParams({version:'1.2',operation:'searchRetrieve',maximumRecords:40,recordSchema:'unimarcXchange',query:t}),signal)).text(),'text/xml'),m=new Map();
+  for(const r of x.getElementsByTagNameNS('*','record')){if(!r.hasAttribute('id'))continue;const f=(tag,c)=>[...r.children].filter(e=>e.getAttribute('tag')===tag).flatMap(e=>[...e.children].filter(s=>s.getAttribute('code')===c).map(s=>s.textContent.replace(/[\x80-\x9f]/g,'').trim())),lang=LANG[f('101','a')[0]];if(!lang)continue;
+    const title=[f('200','a')[0],f('200','h')[0],f('200','i')[0]].filter(Boolean).join(', '),author=[f('700','b')[0],f('700','a')[0]].filter(Boolean).join(' ')||(f('200','f')[0]??'').split(/[,;[]/)[0].trim();if(!title||!author)continue;
+    const pages=+(f('215','a').join(' ').match(/(\d{2,4})\s*(?:p\b|pages)/)?.[1]??0),year=+((f('210','d')[0]??f('214','d')[0]??'').match(/\d{4}/)?.[0]??0)||'',isbn=f('073','a').concat(f('010','a')).map(i=>i.replace(/[^\dX]/g,'')).filter(i=>/^(\d{13}|\d{9}[\dX])$/.test(i)),k=bookKey(title,author)+lang,o=m.get(k);
+    if(o){o.pages||=pages;o.ids.push(...isbn);if(year&&(!o.year||year<o.year))o.year=year}else m.set(k,{title,author,pages,year,lang,genre:'',ids:isbn})}
+  return[...m.values()].map(({ids,...b})=>({...b,cov:ids.length?'i'+[...new Set(ids)].slice(0,4).join(','):''}))};
+/* une fiche BnF reprend la couverture et le genre que l'autre catalogue connaît déjà */
+const merge=(a,b)=>{const m=new Map();for(const h of[...a,...b]){const k=bookKey(h.title,h.author)+h.lang,o=m.get(k);if(!o)m.set(k,{...h});else{o.pages||=h.pages;o.genre||=h.genre;o.year||=h.year;if(h.cov&&(!o.cov||o.cov[0]==='i'&&h.cov[0]==='o'))o.cov=h.cov}}return[...m.values()]};
+const wide=async()=>{clearTimeout(timer);const q=$('#q').value.trim();if(plain(q).length<2||web?.q===q&&!state.startsWith('!'))return;ctl?.abort();const c=ctl=new AbortController();state='busy';drawHits();
+  const got=[[],[]];let bad=0;await Promise.all([fromOL,fromBnF].map((f,i)=>f(q,c.signal).then(l=>{if(c.signal.aborted)return;got[i]=l;web={q,list:merge(...got)};drawHits()},e=>{if(!c.signal.aborted){console.warn(e);bad++}})));
+  if(c.signal.aborted)return;state=bad===2?'!La recherche en direct ne répond pas. Vérifie ta connexion, puis réessaie.':'';drawHits()};
+$('#q').oninput=()=>{ctl?.abort();clearTimeout(timer);state='';drawHits();timer=setTimeout(wide,600)};
+$('#sform').onsubmit=e=>{e.preventDefault();$('#q').blur();wide()};
+/* cherche une seule fois la couverture des livres saisis à la main */
+let finding=false;const tried=new Set();
+const findCovers=async()=>{if(finding||!catalog.length||!navigator.onLine)return;finding=true;
+  for(const b of all()){if(b.img||covOf(b)||tried.has(b.id)||b.author.trim().length<2)continue;tried.add(b.id);
+    try{const h=(await fromOL(b.title+' '+b.author,AbortSignal.timeout(15000),5)).find(h=>h.cov&&bookKey(h.title,h.author)===bookKey(b.title,b.author));if(h&&books[b.id]){books[b.id].cov=h.cov;persist();draw()}}catch(e){console.warn(e)}}
+  finding=false};
+
+/* ---------- fiches ---------- */
+const dlg=$('#dlg'),show=h=>{dlg.innerHTML=`<div class="sheet">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+const head=t=>`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${t}</h2><button class="quiet" data-close>Fermer</button></div>`;
+const openBook=id=>{const b=books[id];if(!b)return;show(`<div class="row" style="align-items:flex-start;gap:16px">${cover(b)}<div class="grow"><h2 style="margin:0 0 4px">${esc(b.title)}</h2><p>${esc(b.author)}</p><p class="soft">${esc([b.genre,b.lang,b.self?'Auto-édité':''].filter(Boolean).join(' · '))}</p></div><button class="quiet" data-close>Fermer</button></div>
+  <div class="seg">${Object.entries(STATUS).map(([k,v])=>`<button data-status="${k}" aria-pressed="${k===b.status}" style="font-size:14px;padding:0 4px">${v}</button>`).join('')}</div>
+  ${b.status==='done'?`<div><p class="soft">Ma note</p><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${n<=b.rating?'on':''}" aria-label="${pl(n,'étoile')}" aria-pressed="${n<=b.rating}">★</button>`).join('')}</div></div>`:`<div><div class="row" style="justify-content:space-between;margin-bottom:6px"><span>${num(b.page)} / ${num(b.pages)} pages</span><b>${pct(b)} %</b></div><div class="bar"><i style="width:${pct(b)}%"></i></div></div>`}
+  <div class="two"><label>Nombre de pages<input id="f-pages" inputmode="numeric" value="${b.pages}"></label>${b.status==='done'?`<label>Terminé le<input id="f-end" type="date" max="${today()}" value="${b.end??''}"></label>`:`<label>Genre<input id="f-genre" value="${esc(b.genre)}"></label>`}</div>
+  ${b.guess?'<p class="soft">Nombre de pages estimé : indique celui de ton édition.</p>':''}${b.status==='done'&&!b.end?'<p class="soft">Sans date de fin, ce livre ne compte dans aucun mois.</p>':''}
+  <label class="pick quiet">${srcs(b).length?'Changer la couverture':'Ajouter la vraie couverture'}<input id="f-img" type="file" accept="image/*"></label>
+  <label>Mes notes<textarea id="f-notes" rows="3" placeholder="Citations, avis…">${esc(b.notes)}</textarea></label>
+  <div class="row" style="justify-content:space-between"><button data-del style="color:var(--rose);padding:0 4px">Supprimer</button><button class="main" data-save>Enregistrer</button></div>`);dlg.dataset.id=id};
+const fields=()=>{const id=dlg.dataset.id,b=books[id],p=Math.round(+$('#f-pages').value),o={notes:$('#f-notes').value.slice(0,5000)};if($('#f-genre'))o.genre=$('#f-genre').value.trim().slice(0,60);if($('#f-end'))o.end=$('#f-end').value||null;
+  if(p>0&&p<=20000&&p!==b.pages){o.pages=p;o.guess=false;o.page=b.status==='done'?p:Math.min(b.page,p-1)}return o};
+const openManual=()=>show(head('Ajouter un livre')+`<form id="mform" style="display:grid;gap:14px"><label>Titre<input id="m-title" required maxlength="160" value="${esc($('#q').value.trim())}"></label><label>Auteur<input id="m-author" maxlength="100"></label><div class="two"><label>Nombre de pages<input id="m-pages" inputmode="numeric" pattern="[0-9]*"></label><label>Genre<input id="m-genre" maxlength="60"></label></div><label>Je veux le mettre dans<select id="m-status"><option value="reading">En cours</option><option value="todo">À lire</option><option value="done">Lu</option></select></label><button class="main">Ajouter</button></form>`);
+const openGoals=()=>show(head('Objectifs et sauvegarde')+`<form id="gform" style="display:grid;gap:14px"><label>Pages par jour<input id="g-daily" inputmode="numeric" value="${prefs.daily}"></label><label>Livres par an<input id="g-yearly" inputmode="numeric" value="${prefs.yearly}"></label><button class="main">Enregistrer</button></form><h2 style="margin:10px 0 0">Sauvegarde</h2><p class="soft">Tes lectures restent sur cet appareil. Garde une copie de temps en temps, par exemple dans Fichiers.</p><button class="quiet" id="backup">Sauvegarder mes lectures</button><label class="pick quiet">Récupérer une sauvegarde<input id="f-back" type="file" accept=".json,application/json"></label><button class="quiet" id="paste">Coller mes lectures depuis Claude</button>`);
+const openPaste=()=>show(head('Coller mes lectures')+`<form id="pform" style="display:grid;gap:14px"><label>Dans l’application Claude, touche « Copier mes lectures », puis colle ici<textarea id="p-text" rows="6" required></textarea></label><button class="main">Récupérer</button></form>`);
+const openLate=()=>show(head('Ajouter des pages')+`<p>${cap(fmt(picked,{weekday:'long',day:'numeric',month:'long'}))}</p><form id="lform" style="display:grid;gap:14px"><label>Livre<select id="l-book">${of('reading').map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('')}</select></label><label>Pages lues<input id="l-n" inputmode="numeric" pattern="[0-9]*" required></label><button class="main">Ajouter</button></form>`);
+
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=i=>$('#'+i).value.trim();
+  if(f.dataset.to){const i=f.querySelector('input'),n=parseFloat(i.value.replace(',','.')),b=books[f.dataset.to];if(!(n>=0))return;i.value='';i.blur();readTo(b.id,prefs.unit==='%'?b.pages*Math.min(100,n)/100:n)}
+  if(f.id==='mform'){dlg.close();add({title:v('m-title'),author:v('m-author'),pages:+v('m-pages')||0,genre:v('m-genre')},v('m-status'))}
+  if(f.id==='gform'&&!locked()){const d=Math.round(+v('g-daily')),y=Math.round(+v('g-yearly'));if(d>0)prefs.daily=Math.min(d,5000);if(y>0)prefs.yearly=Math.min(y,5000);store.prefs();dlg.close();draw()}
+  if(f.id==='pform')restore(v('p-text'));
+  if(f.id==='lform'){const b=books[v('l-book')],n=Math.round(+v('l-n'));if(n>0){dlg.close();readTo(b.id,b.page+n,picked)}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=dlg.dataset.id;
+  if(d.go)go(d.go);else if(d.open)openBook(d.open);else if('close'in d)dlg.close();
+  else if(d.unit){prefs.unit=d.unit;if(writable)store.prefs();draw()}
+  else if(d.plus){const k=books[d.plus],n=+d.n;readTo(k.id,prefs.unit==='%'?Math.max(k.page+1,k.pages*(pct(k)+n)/100):k.page+n)}
+  else if(d.lib){libTab=d.lib;libQ='';draw()}
+  else if(d.add)add(shown[+d.i],d.add);
+  else if(b.id==='manual')openManual();else if(b.id==='goals')openGoals();else if(b.id==='backup')backup();else if(b.id==='paste')openPaste();else if(b.id==='late')openLate();
+  else if(d.month){const t=new Date(+month.slice(0,4),+month.slice(5)-1+ +d.month,1);month=dayKey(t).slice(0,7);picked=month===today().slice(0,7)?today():month+'-01';draw()}
+  else if(d.year){const y=+month.slice(0,4)+ +d.year;month=[y+month.slice(4),today().slice(0,7)].sort()[0];picked=month+'-01';draw()}
+  else if(d.toMonth){month=d.toMonth;picked=month===today().slice(0,7)?today():month+'-01';draw();scrollTo(0,0)}
+  else if(d.day){picked=d.day;draw()}
+  else if(d.status){const o=fields();if(save(id,{...o,...setStatus({...books[id],...o},d.status)})){libTab=d.status;draw();openBook(id)}}
+  else if(d.star){if(save(id,{...fields(),rating:books[id].rating===+d.star?0:+d.star}))openBook(id)}
+  else if('save'in d){if(save(id,fields()))dlg.close()}
+  else if('del'in d&&!locked()){const old=books[id];delete books[id];store.book(id);dlg.close();draw();say('« '+old.title+' » supprimé',()=>{books[id]=old;store.book(id)})}});
+document.addEventListener('change',async e=>{if(e.target.id==='f-back'&&e.target.files[0])return restore(await e.target.files[0].text());if(e.target.id!=='f-img'||!e.target.files[0]||locked())return;const id=dlg.dataset.id,file=e.target.files[0],lab=e.target.closest('label');lab.firstChild.textContent='Préparation de l’image…';
+  try{const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();const k=Math.min(1,320/im.naturalWidth,480/im.naturalHeight),c=document.createElement('canvas');c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const img=c.toDataURL('image/jpeg',.78);
+    if(save(id,{...fields(),img}))openBook(id)}
+  catch(x){console.error(x);lab.firstChild.textContent='Ajouter la vraie couverture';say('Cette image n’a pas pu être ajoutée. Essaie une capture d’écran de la couverture.')}});
+document.addEventListener('input',e=>{if(e.target.id==='libq'){libQ=e.target.value;draw()}});
+addEventListener('hashchange',()=>{const t=Object.keys(HASH).find(k=>'#'+HASH[k]===location.hash);if(t&&t!==tab){tab=t;draw()}});
+let shownDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shownDay!==today()){shownDay=picked=today();month=picked.slice(0,7);draw()}});
+tab=Object.keys(HASH).find(k=>'#'+HASH[k]===location.hash)??'read';
+start();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+addEventListener('online',findCovers);
+}
+</script></body></html>
