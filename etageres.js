@@ -2,7 +2,7 @@
 globalThis.Etageres=app=>{
 const{$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain}=app,p=()=>app.prefs(),IMG='etageres/';
 const STYLE={
-  fantasy:{n:'Fantasy',s:'Bois foncé, esprit médiéval',haut:1.08,clair:1,deco:['dragon','vase','couronne','cristal','potions','lanterne','bougies'],poudre:'#ffd98a'},
+  fantasy:{n:'Fantasy',s:'Bois foncé, esprit médiéval',anneau:1,lent:1,haut:1.08,clair:1,deco:['dragon','vase','couronne','cristal','potions','lanterne','bougies'],poudre:'#ffd98a'},
   romance:{n:'Romance',s:'Bois clair et roses',haut:.86,rangs:3,deco:['bouquet','cloche','chat','bougies','couronne'],poudre:'#f6b7c6'},
   noir:{n:'Noir',s:'Très simple',haut:.13,clair:1,deco:['plante','chat','lampe','bougies'],poudre:'#ffffff'},
   blanc:{n:'Blanc',s:'Très simple',haut:.13,deco:['plante','bouquet','chat','globe'],poudre:'#ffffff'},
@@ -91,9 +91,9 @@ const choice=()=>`<div class="seg vue" role="group" aria-label="Présentation">$
 
 /* ---------- la porte : elle s'ouvre, puis on entre ---------- */
 const door=()=>{const k=style(),s=STYLE[k],still=matchMedia('(prefers-reduced-motion:reduce)').matches;$('#porte')?.remove();const o=document.createElement('div');o.id='porte';o.className='k-'+k;
-  o.innerHTML=`<div class="antre"><div class="lueur"></div><div class="vantaux"><div class="v g"><i></i></div><div class="v d"><i></i></div></div><img class="cadre" alt=""></div><div class="poudre">${Array.from({length:16},(_,i)=>`<i style="left:${(i*37+11)%100}%;top:${28+(i*53)%62}%;--d:${(i*.17%1.4).toFixed(2)}s;--x:${(i%5-2)*22}px;--t:${1+i%4*.5}"></i>`).join('')}</div>`;o.style.setProperty('--p',s.poudre);document.body.append(o);
+  o.innerHTML=`<div class="antre"><div class="lueur"></div><div class="vantaux"><div class="v g"><i></i>${s.anneau?`<img class="anneau" src="${IMG+k}-anneau.webp" alt="">`:''}</div><div class="v d"><i></i></div></div><img class="cadre" alt=""></div><div class="poudre">${Array.from({length:16},(_,i)=>`<i style="left:${(i*37+11)%100}%;top:${28+(i*53)%62}%;--d:${(i*.17%1.4).toFixed(2)}s;--x:${(i%5-2)*22}px;--t:${1+i%4*.5}"></i>`).join('')}</div>`;o.style.setProperty('--p',s.poudre);document.body.append(o);
   const im=o.querySelector('.cadre'),va=new Image,close=()=>{if(!o.isConnected||o.classList.contains('fin'))return;o.classList.add('fin');setTimeout(()=>o.remove(),still?10:380)};im.src=IMG+k+'-cadre.webp';va.src=IMG+k+'-battants.webp';o.addEventListener('click',close);
-  Promise.race([Promise.all([im.decode(),va.decode()]).then(()=>true),new Promise(r=>setTimeout(r,3500,false))]).catch(()=>false).then(ok=>{if(!ok)return close();o.querySelectorAll('.v i').forEach(i=>i.style.backgroundImage=`url(${va.src})`);o.classList.add('la');if(still)return setTimeout(close,500);setTimeout(()=>o.classList.add('ouvre'),520);setTimeout(()=>{o.remove()},2750)})};
+  Promise.race([Promise.all([im.decode(),va.decode()]).then(()=>true),new Promise(r=>setTimeout(r,3500,false))]).catch(()=>false).then(ok=>{if(!ok)return close();o.querySelectorAll('.v i').forEach(i=>i.style.backgroundImage=`url(${va.src})`);o.classList.add('la');if(still)return setTimeout(close,500);setTimeout(()=>o.classList.add('ouvre'),520);setTimeout(()=>{o.remove()},s.lent?2950:2750)})};
 
 /* ---------- ordre des blocs : appui long, puis glisser ---------- */
 const BLOC={read:{stories:'Stories',livres:'Mon livre en cours',jour:'Mes pages du jour',objectif:'Mon objectif du jour',lecteurs:'Les lecteurs'},stats:{passee:'Ajouter une lecture passée',but:'Mon objectif de l’année',calendrier:'Mon calendrier',annee:'Mes livres terminés',genres:'Mes genres'}};
