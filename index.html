@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:Figtree;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
-:root{color-scheme:light;--bg:#fff;--card:#f6f6f7;--ink:#171717;--soft:#6b6b70;--line:#e7e7ea;--rose:#eba6b8;--tint:#f9dfe5;--pale:#ececef;--r:18px}
+:root{color-scheme:light;--bg:#fff;--card:#f6f6f7;--ink:#171717;--soft:#6b6b70;--line:#e7e7ea;--rose:#eba6b8;--tint:#f9dfe5;--pale:#ececef;--star:#f5b921;--r:18px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 main{max-width:720px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 24px}
@@ -72,7 +72,7 @@ nav button{flex:1;max-width:150px;border-radius:14px;padding:4px 2px;font-size:1
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;border-radius:26px 26px 0 0;margin:auto auto 0;max-height:92dvh;overflow:auto}dialog::backdrop{background:#17171766}
 .sheet{padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
-.stars{display:flex}.stars button{padding:0;width:44px;font-size:28px;line-height:1;color:#d9d9de}.stars .on{color:var(--rose)}
+.stars{display:flex}.stars button{padding:0;width:44px;font-size:28px;line-height:1;color:#d9d9de}.stars .on{color:var(--star)}.rate{letter-spacing:1px;font-size:15px;color:#d9d9de}.rate i{font-style:normal;color:var(--star)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #toast{position:fixed;left:16px;right:16px;bottom:92px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:52px}#toast button{color:inherit;text-decoration:underline}
 .note{background:var(--card);border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:14px}.empty{text-align:center;padding:36px 12px}.empty button{margin-top:16px}
@@ -193,7 +193,7 @@ read(){const n=pagesOn(today()),list=of('reading').sort((a,b)=>b.at-a.at),y=toda
 lib(){const q=plain(libQ),list=of(libTab).filter(b=>!q||plain(b.title+' '+b.author+' '+b.genre).includes(q)).sort((a,b)=>(b.end??'').localeCompare(a.end??'')||b.at-a.at);
   return`<div class="seg">${['reading','todo','done','stopped'].filter(s=>s!=='stopped'||of(s).length).map(s=>`<button data-lib="${s}" aria-pressed="${s===libTab}">${{done:'Lus',stopped:'Arrêtés'}[s]??STATUS[s]} ${of(s).length}</button>`).join('')}</div>
   ${of(libTab).length>8||libQ?`<input id="libq" type="search" placeholder="Filtrer par titre, auteur ou genre" aria-label="Filtrer" value="${esc(libQ)}" style="margin-top:14px">`:''}
-  ${list.length?`<div class="grid">${list.map(b=>`<button data-open="${b.id}" aria-label="${esc(b.title)}">${cover(b)}<span>${b.status==='done'?(b.rating?'★'.repeat(b.rating):b.end?cap(fmt(b.end.slice(0,7)+'-01',{month:'short',year:'numeric'})):'Quand ?'):b.status==='todo'?num(b.pages)+' pages':pct(b)+' %'}</span></button>`).join('')}</div>`:libQ?'<p class="soft" style="padding:24px 0">Aucun livre ne correspond.</p>':empty({reading:'Aucun livre en cours',todo:'Aucun livre à lire',done:'Aucun livre lu',stopped:'Aucun livre arrêté'}[libTab],{done:'Ajoute aussi ceux que tu as lus avant.'}[libTab]??'Trouve-le dans la recherche.')}`},
+  ${list.length?`<div class="grid">${list.map(b=>`<button data-open="${b.id}" aria-label="${esc(b.title)}">${cover(b)}<span>${b.status==='done'?(b.rating?`<b class="rate" role="img" aria-label="${b.rating} sur 5"><i>${'★'.repeat(b.rating)}</i>${'★'.repeat(5-b.rating)}</b>`:b.end?cap(fmt(b.end.slice(0,7)+'-01',{month:'short',year:'numeric'})):'Quand ?'):b.status==='todo'?num(b.pages)+' pages':pct(b)+' %'}</span></button>`).join('')}</div>`:libQ?'<p class="soft" style="padding:24px 0">Aucun livre ne correspond.</p>':empty({reading:'Aucun livre en cours',todo:'Aucun livre à lire',done:'Aucun livre lu',stopped:'Aucun livre arrêté'}[libTab],{done:'Ajoute aussi ceux que tu as lus avant.'}[libTab]??'Trouve-le dans la recherche.')}`},
 stats(){const t=today(),y=month.slice(0,4),n=daysIn(month),first=(dateOf(month+'-01').getDay()+6)%7,s=sessions(picked),run=bestRun(y),best=new Set(run.length>1?run:[]),ended=finished(month),loose=months[month]?.loose??[],now=streak();
   const minis=k=>[...new Map(sessions(k).map(x=>[x.b,x])).values()].slice(-2).map(x=>cover(books[x.b]??{title:x.t,author:''}).replace('class="cover','class="mini cover')).join('');
   /* objectif : une étagère où chaque livre, ou chaque jour, est une tranche */
@@ -338,7 +338,7 @@ let shownDay=today();document.addEventListener('visibilitychange',()=>{if(!docum
 tab=Object.keys(HASH).find(k=>'#'+HASH[k]===location.hash)??'read';
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261225123825';let looked=0;
+const V='20261225125612';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(dlg.open||[...document.querySelectorAll('input,textarea')].some(e=>e.value)){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);
