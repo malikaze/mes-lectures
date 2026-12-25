@@ -16,6 +16,10 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 `index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` puis `base/messages.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
 
+## Bilan à partager
+
+`bilan.js` dessine sur l'appareil l'image du bilan du mois ou de l'année (1080 × 1920) : quatre chiffres, trois couvertures, le chat, l'étagère choisie et les tranches des autres livres. Les boutons sont dans le Profil. Il n'utilise aucune image de porte.
+
 ## Étagères et ordre des blocs
 
 `etageres.js` et `etageres.css` dessinent la Bibliothèque en étagère (livres à déplacer, déco, porte) et permettent de changer l'ordre des blocs de l'Accueil et du Profil. La place des livres est gardée dans `prefs.shelf`, l'ordre des blocs dans `prefs.blocs` : les livres eux-mêmes ne sont jamais modifiés. Les images du dossier `etageres/` sont des rendus 3D faits pour l'application. Exception : la porte `fantasy-cadre`, `fantasy-battants`, `fantasy-anneau` et `fantasy-porte` vient d'une image trouvée en ligne, dont les droits restent à vérifier avant une ouverture au public.

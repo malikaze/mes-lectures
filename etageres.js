@@ -117,7 +117,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ranger-pag
 /* la porte est chargée d'avance pour s'ouvrir sans attendre */
 let ready='';const ahead=()=>{const k=style();if(ready===k)return;ready=k;for(const n of['cadre','battants','haut','rang1'])new Image().src=IMG+k+'-'+n+'.webp'};
 const mount=tab=>{if(tab==='read')for(const e of document.querySelectorAll('#view .today .spine[data-open]')){const b=app.book(e.dataset.open);if(b)TR.put(e,b,e.clientWidth*.7,e.clientHeight*.7,1/.7,false)}if(me().on||tab==='lib')setTimeout(ahead,600);const on=tab==='lib'&&!!me().on,s=STYLE[style()];document.body.dataset.shelf=on?style():'';document.body.classList.toggle('sombre',on&&!!s.clair);if(!on){node=null;return}const slot=$('#shelf-ici');node=document.createElement('div');slot.replaceWith(node);paint()};
-return{get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(COLL,s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
+return{outils:{TR,STYLE,DECO,size},get style(){return style()},get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(COLL,s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
 };
 /* ce qui vient d'une sauvegarde est vérifié avant d'être gardé */
 globalThis.Etageres.clean=d=>{const o={},ok=/^([\w-]{1,60}\|[tfc]|\*[a-z]{1,20})$/,word=/^[a-z]{1,20}$/,s=d?.shelf,b=d?.blocs;
