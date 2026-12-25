@@ -12,7 +12,7 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:Figtree;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:"Young Serif";src:url(fonts/young-serif-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
 :root{color-scheme:light;--bg:#fff;--card:#f6f6f7;--ink:#171717;--soft:#6b6b70;--line:#e7e7ea;--rose:#eba6b8;--tint:#f9dfe5;--pale:#ececef;--star:#f5b921;--r:18px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 main{max-width:720px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 24px}
 h1,h2,.big,.cover b{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
 h1{font-size:32px}h2{font-size:21px;margin:28px 0 12px}p{margin:0}
@@ -66,8 +66,10 @@ button.spine{background:linear-gradient(90deg,#0000002e,#ffffff24 18%,#0000 45%,
 .x{min-height:36px;width:36px;padding:0;color:var(--soft);font-weight:400;font-size:19px}
 .log{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
 /* navigation */
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;max-width:150px;border-radius:14px;padding:4px 2px;font-size:13px;font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:2px}nav svg{color:var(--rose)}nav [aria-current]{color:var(--ink)}nav [aria-current] svg{fill:var(--tint)}
+/* une bulle qui flotte au-dessus de la page, claire ou foncée selon l'étagère */
+nav{--verre:#ffffff9e;--trait:#2a2a2d;--choix:#1717171a;--bord:#ffffffd9;position:fixed;z-index:5;left:0;right:0;bottom:max(14px,calc(env(safe-area-inset-bottom) - 8px));margin:auto;width:min(calc(100% - 44px),400px);height:62px;padding:5px;display:flex;border-radius:31px;background:var(--verre);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);box-shadow:inset 0 0 0 1px var(--bord),0 0 0 .5px #0000001f,0 8px 28px #0000002e}
+nav button{flex:1;height:52px;border-radius:26px;padding:0;color:var(--trait);display:grid;place-items:center;transition:background .2s}nav svg.i{width:27px;height:27px}nav [aria-current]{background:var(--choix)}nav [aria-current] svg{fill:currentColor}
+.sombre nav{--verre:#14100e8c;--trait:#fff;--choix:#ffffff33;--bord:#ffffff26}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;border-radius:26px 26px 0 0;margin:auto auto 0;max-height:92dvh;overflow:auto}dialog::backdrop{background:#17171766}
 .sheet{padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
@@ -91,7 +93,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 .recap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.recap div{background:var(--card);border-radius:14px;padding:10px 2px;font-size:13px;color:var(--soft)}.recap b{display:block;font-size:21px;color:var(--ink)}.found{border-top:1px solid var(--line)}.found p,.found label{border-bottom:1px solid var(--line);padding:9px 0;margin:0;overflow-wrap:anywhere}.found label{display:flex;gap:12px;align-items:center;color:var(--ink)}.found input{flex:none;width:22px;min-height:22px;height:22px;accent-color:var(--rose)}.sheet details{background:var(--card);border-radius:14px;padding:12px 14px}.sheet summary{font-weight:600;cursor:pointer}.sheet details p{margin-top:8px;font-size:15px}.sheet details a{color:inherit;font-weight:600;text-decoration:underline}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:2px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;min-height:40px;padding:0 15px;font-size:15px;background:var(--card);font-weight:500}.chips [aria-pressed=true]{background:var(--tint);font-weight:700}.by{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:28px}.rate{letter-spacing:1px;font-size:15px;color:#d9d9de}.rate i{font-style:normal;color:var(--star)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#toast{position:fixed;left:16px;right:16px;bottom:92px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:52px}#toast button{color:inherit;text-decoration:underline}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(max(14px,env(safe-area-inset-bottom) - 8px) + 74px);margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:52px}#toast button{color:inherit;text-decoration:underline}
 .note{background:var(--card);border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:14px}.empty{text-align:center;padding:36px 12px}.empty button{margin-top:16px}
 /* petits détails : zones faciles à toucher, haut des fiches toujours visible, page immobile derrière */
 html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}.haut-fiche{position:sticky;top:0;z-index:3;background:var(--bg);margin:-18px -18px -8px;padding:18px 18px 8px}select{text-overflow:ellipsis}.stars{margin-left:-9px}dialog #toast{bottom:auto;top:calc(6px + env(safe-area-inset-top))}.nob.cover{padding:6px}.nob b{font-size:9px}.nob small{display:none}
@@ -275,7 +277,7 @@ stats(){const t=today(),y=month.slice(0,4),n=daysIn(month),first=(dateOf(month+'
   <p class="soft" style="margin-top:12px">${pl(ms.reduce((a,m)=>a+monthPages(m),0),'page')} en ${yr}. ${of('done').filter(b=>!b.end).length?`<button class="link" id="undated" style="text-decoration:underline">${pl(of('done').filter(b=>!b.end).length,'livre lu','livres lus')} sans date</button>`:''}</p></section>`})}};
 const draw=()=>{if(!ready||coin?.busy)return;const f=document.activeElement,keep=f?.id&&$('#view').contains(f)?[f.id,f.value,f.selectionStart]:null,typed=[...document.querySelectorAll('#view [data-to] input')].filter(i=>i.value&&i.id!==keep?.[0]).map(i=>[i.id,i.value]);
   $('#title').textContent={read:'Mes lectures',find:'Trouver un livre',lib:'Ma bibliothèque',stats:'Mon profil',other:''}[tab];$('#top').hidden=tab==='other'||tab==='stats'&&!!club;if($('#mails').hidden=!(tab==='read'&&club?.logged),!$('#mails').hidden)club.paint();
-  $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-go="${k}" ${k===(tab==='other'?'read':tab)?'aria-current="page"':''}>${svg(k)}${v}</button>`).join('');
+  $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-go="${k}" aria-label="${v}" ${k===(tab==='other'?'read':tab)?'aria-current="page"':''}>${svg(k)}</button>`).join('');
   $('#searchview').hidden=tab!=='find';$('#view').hidden=tab==='find';
   const sc=$('.stories')?.scrollLeft;
   if(tab==='find')drawHits();else $('#view').innerHTML=tab==='other'?club.person():tab==='read'?views.read():tab==='stats'?(club?.profile()??'')+views.stats():views[tab]();
@@ -521,7 +523,7 @@ try{club=globalThis.Lecteurs?.({$,esc,say,show,head,dlg,draw,cover,cap,fmt,num,p
   file:(o,n)=>giveFile(o,n)})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261225234500';let looked=0;
+const V='20261226001500';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);
