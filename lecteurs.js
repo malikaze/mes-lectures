@@ -172,7 +172,7 @@ const slid=(t,right)=>{for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.s
 const pull=(x,el)=>{el.style.transform=`translateX(${x}px)`};
 const settle=(to,then,el)=>{el.classList.add('glisse');pull(to,el);let done=false;const end=()=>{if(done)return;done=true;el.classList.remove('glisse');then()};el.addEventListener('transitionend',e=>{if(e.target===el)end()},{once:true});setTimeout(end,300)};
 document.addEventListener('touchstart',e=>{if(G?.on){G.many=true;return}G=null;const t=e.target,p=e.touches[0];if(e.touches.length>1||!(t instanceof Element))return;const inside=[cam,mail].find(x=>x.open&&x.contains(t));
-  if(document.querySelector('.tire,.glisse')||!inside&&(!prof||!$('#lecteurs')||document.querySelector('dialog[open]')||t.closest('nav,input,select,textarea')))return;
+  if(document.querySelector('.tire,.glisse,body.range')||!inside&&(!prof||!$('#lecteurs')||document.querySelector('dialog[open]')||t.closest('nav,input,select,textarea')))return;
   const g=G={x:p.clientX,y:p.clientY,at:e.timeStamp,dx:0,inside,el:inside},end=()=>{t.removeEventListener('touchend',end);t.removeEventListener('touchcancel',end);if(G===g)G=null;if(!g.on)return;const W=innerWidth,el=g.el,out=el===cam?-W:W,far=!g.many&&(Math.abs(g.dx)>W*.3||Math.abs(g.dx)>40&&g.t-g.at<300);
     if(g.talk){if(far)LATE['mail-liste']();return}
     if(inside){if(el.open)far?settle(out,()=>{el.close();el.style.transform=''},el):settle(0,()=>{el.style.transform=''},el)}

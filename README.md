@@ -15,3 +15,7 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 ## Fichiers
 
 `index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` puis `base/messages.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
+
+## Étagères et ordre des blocs
+
+`etageres.js` et `etageres.css` dessinent la Bibliothèque en étagère (livres à déplacer, déco, porte) et permettent de changer l'ordre des blocs de l'Accueil et du Profil. La place des livres est gardée dans `prefs.shelf`, l'ordre des blocs dans `prefs.blocs` : les livres eux-mêmes ne sont jamais modifiés. Les images du dossier `etageres/` sont des rendus 3D faits pour l'application.
