@@ -1,10 +1,10 @@
 # Mes lectures
 
-Application de suivi de lecture : bibliothèque, pages lues par jour, par mois et par année.
+Application de suivi de lecture : bibliothèque, profil, pages lues par jour, par mois et par année.
 
 - **Recherche en direct** dans [Open Library](https://openlibrary.org) et au [catalogue de la Bibliothèque nationale de France](https://catalogue.bnf.fr), avec un catalogue intégré de 4 827 livres.
 - **Couvertures en direct** depuis Open Library.
-- **Lectures privées** : tout reste sur l'appareil. Rien n'est envoyé ici. La sauvegarde se fait dans « Objectifs et sauvegarde ».
+- **Lectures privées** : tout reste sur l'appareil. Rien n'est envoyé ici. La sauvegarde se fait dans « Paramètres ».
 
 ## Mise en ligne
 
@@ -14,4 +14,4 @@ Application de suivi de lecture : bibliothèque, pages lues par jour, par mois e
 
 ## Fichiers
 
-`index.html` contient toute l'application. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
+`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes et les stories. Cette partie reste cachée tant que l'adresse du service de comptes n'est pas remplie en haut de `lecteurs.js`. `base/communaute.sql` crée la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
