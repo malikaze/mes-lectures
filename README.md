@@ -4,7 +4,7 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 - **Recherche en direct** dans [Open Library](https://openlibrary.org) et au [catalogue de la Bibliothèque nationale de France](https://catalogue.bnf.fr), avec un catalogue intégré de 4 827 livres.
 - **Couvertures en direct** depuis Open Library.
-- **Lectures privées** : tout reste sur l'appareil. Rien n'est envoyé ici. La sauvegarde se fait dans « Paramètres ».
+- **Lectures privées** : tout reste sur l'appareil. Avec un compte, une copie part aussi en ligne, lisible par son propriétaire seulement. La sauvegarde se fait dans « Paramètres ».
 
 ## Mise en ligne
 
@@ -14,4 +14,4 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Fichiers
 
-`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes et les stories. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` crée la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
+`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` puis `base/messages.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
