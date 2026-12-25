@@ -19,3 +19,5 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 ## Étagères et ordre des blocs
 
 `etageres.js` et `etageres.css` dessinent la Bibliothèque en étagère (livres à déplacer, déco, porte) et permettent de changer l'ordre des blocs de l'Accueil et du Profil. La place des livres est gardée dans `prefs.shelf`, l'ordre des blocs dans `prefs.blocs` : les livres eux-mêmes ne sont jamais modifiés. Les images du dossier `etageres/` sont des rendus 3D faits pour l'application.
+
+`tranches.js` dessine la tranche de chaque livre à partir de sa couverture, ou montre la photo prise par la personne (`b.dos`). Les polices Cinzel, Oswald, Playfair Display et EB Garamond sont sous licence OFL (voir `fonts/`).

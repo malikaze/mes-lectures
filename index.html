@@ -103,7 +103,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <form class="search" id="sform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Titre, auteur…" aria-label="Chercher un livre"></form>
 <div id="hits"></div></div></main>
 <nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast" hidden role="status"><span class="grow"></span><button id="undo">Annuler</button></div>
-<script src="lecteurs.js"></script><script src="etageres.js"></script>
+<script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -161,7 +161,7 @@ addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
 /* ---------- sauvegarde ---------- */
 const clean=d=>{if(!d||typeof d!=='object'||!d.books||typeof d.books!=='object')throw Error('format');const mon=v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v??'')?v:null,s=(v,n)=>String(v??'').slice(0,n),n=(v,m)=>Math.max(0,Math.min(m,Math.round(+v)||0)),day=v=>/^\d{4}-\d\d-\d\d$/.test(v??'')?v:null,B={},M={};
   for(const[id,b]of Object.entries(d.books)){if(!/^[\w-]{1,60}$/.test(id)||!b?.title)continue;const pages=n(b.pages,20000)||300;B[id]={id,title:s(b.title,160),author:s(b.author,100),pages,guess:!!b.guess,lang:s(b.lang,30),genre:s(b.genre,60),self:!!b.self,page:n(b.page,pages),rating:n(b.rating,5),notes:s(b.notes,5000),added:day(b.added)??today(),status:Object.hasOwn(STATUS,b.status)?b.status:'todo',start:day(b.start),end:day(b.end)??mon(b.end),at:n(b.at,9e15)};
-    if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(b.img??''))B[id].img=b.img;if(/^(o\d+|i[\dX,]+)$/.test(b.cov??''))B[id].cov=b.cov;if(b.before)B[id].before=true;const w=b.when;if(b.imp)B[id].imp=1;if(w?.m==='month'&&mon(w.k))B[id].when={m:'month',k:w.k,...(w.imp?{imp:1}:{}),...(day(w.d)?{d:w.d}:{}),...(day(w.s)?{s:w.s}:{})};else if(w?.m==='days'&&Array.isArray(w.days)){const l=w.days.filter(day).slice(0,3000);if(l.length)B[id].when={m:'days',days:l}}}
+    if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(b.img??''))B[id].img=b.img;const dos=globalThis.Tranches?.clean(b.dos);if(dos)B[id].dos=dos;if(/^(o\d+|i[\dX,]+)$/.test(b.cov??''))B[id].cov=b.cov;if(b.before)B[id].before=true;const w=b.when;if(b.imp)B[id].imp=1;if(w?.m==='month'&&mon(w.k))B[id].when={m:'month',k:w.k,...(w.imp?{imp:1}:{}),...(day(w.d)?{d:w.d}:{}),...(day(w.s)?{s:w.s}:{})};else if(w?.m==='days'&&Array.isArray(w.days)){const l=w.days.filter(day).slice(0,3000);if(l.length)B[id].when={m:'days',days:l}}}
   for(const[m,v]of Object.entries(d.months??{})){if(!/^\d{4}-\d\d$/.test(m))continue;const days={};for(const[k,l]of Object.entries(v?.days??{}))if(/^d\d\d$/.test(k)&&Array.isArray(l))days[k]=l.filter(x=>x&&(+x.n>0||x.u)).map(x=>({...(x.e?{e:1}:{}),...(x.u?{u:1}:{}),b:s(x.b,60),t:s(x.t,160),n:n(x.n,20000),from:n(x.from,20000),to:n(x.to,20000),h:/^\d\d:\d\d$/.test(x.h??'')?x.h:''}));M[m]={days};if(Array.isArray(v?.loose))M[m].loose=v.loose.filter(x=>x&&+x.n>0).map(x=>({b:s(x.b,60),t:s(x.t,160),n:n(x.n,20000)}))}
   return{books:B,months:M,prefs:{daily:n(d.prefs?.daily,5000)||20,yearly:n(d.prefs?.yearly,5000)||12,unit:d.prefs?.unit==='%'?'%':'p',...globalThis.Etageres?.clean(d.prefs)}}};
 const restore=text=>{let d;try{d=clean(JSON.parse(text))}catch{say('Cette sauvegarde n’est pas lisible.');return}
@@ -504,7 +504,7 @@ let shownDay=today();document.addEventListener('visibilitychange',()=>{if(!docum
 tab=tabOf(location.hash)??'read';
 /* profil, comptes et stories : lecteurs.js. S'il manque, la bibliothèque marche quand même. */
 let wasAt=['read',0];
-try{coin=globalThis.Etageres?.({$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain,openBook,all,of,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)],go:t=>go(t),prefs:()=>prefs,save:()=>store.prefs(),tab:()=>tab})??null}catch(e){console.error(e)}
+try{coin=globalThis.Etageres?.({$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain,openBook,all,of,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)],go:t=>go(t),srcs,genre:mainGenre,book:id=>books[id],dos:(id,v)=>change(()=>{const b=books[id]={...books[id],at:Date.now()};if(v)b.dos=v;else delete b.dos}),prefs:()=>prefs,save:()=>store.prefs(),tab:()=>tab})??null}catch(e){console.error(e)}
 try{club=globalThis.Lecteurs?.({$,esc,say,show,head,dlg,draw,cover,cap,fmt,num,pl,kitty,plain,go,restore,data:()=>({books,months,prefs}),genre:mainGenre,mix:mixBar,
   recent:()=>[...of('reading'),...of('done'),...of('todo'),...of('stopped')].sort((a,b)=>(b.status==='reading')-(a.status==='reading')||b.at-a.at).slice(0,80),
   summary:()=>{const y=today().slice(0,4),l=finished(y).sort((a,b)=>b.end.localeCompare(a.end));return{y:+y,t:l.length,g:genreCount().l,l:l.slice(0,60).map(b=>[b.title,b.author,covOf(b)])}},
@@ -512,7 +512,7 @@ try{club=globalThis.Lecteurs?.({$,esc,say,show,head,dlg,draw,cover,cap,fmt,num,p
   file:(o,n)=>giveFile(o,n)})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261225190000';let looked=0;
+const V='20261225200000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value)){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);

@@ -16,10 +16,11 @@ const me=()=>p().shelf??={},style=()=>Object.hasOwn(STYLE,me().s)?me().s:'fantas
 let coll='tous',node=null,rows=[],els=new Map(),U=1,drag=null,range=null,mute=0;
 
 /* ---------- mesures, en unités : 390 = largeur de l'étagère ---------- */
+const hexv=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),TR=globalThis.Tranches({...app,tone:b=>hexv(app.tint(b)),done:()=>{}});
 const LEFT=29,WIDE=332,FLOOR=19,ROW=168,num2=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const parse=k=>k[0]==='*'?{k,d:k.slice(1)}:{k,id:k.slice(0,-2),p:k.at(-1)};
 const books=()=>Object.fromEntries((coll==='tous'?app.all():app.of(coll)).map(b=>[b.id,b]));
-const size=(it,B)=>{if(it.d){const[,r,h]=DECO[it.d];return{w:h*r,h}}const b=B[it.id],n=num2(b.id),h=106+n%6*4,e=Math.max(20,Math.min(42,15+(b.pages||300)/22));return it.p==='f'?{w:h*.665,h}:it.p==='c'?{w:h,h:Math.max(20,Math.min(30,e))}:{w:e,h}};
+const size=(it,B)=>{if(it.d){const[,r,h]=DECO[it.d];return{w:h*r,h}}const b=B[it.id],n=num2(b.id),h=106+n%6*4,e=b.dos?h*b.dos.r:Math.max(17,Math.min(42,12+(b.pages||300)/21));return it.p==='f'?{w:h*.665,h}:it.p==='c'?{w:h,h:Math.max(b.dos?8:17,Math.min(34,e))}:{w:e,h}};
 /* une rangée se lit de gauche à droite ; les livres couchés qui se suivent forment une pile */
 const groups=(row,B)=>{const g=[];for(const it of row){const s=size(it,B),l=g.at(-1);if(it.p==='c'&&l?.pile&&l.h+s.h<=122){l.l.push({it,...s});l.h+=s.h;l.w=Math.max(l.w,s.w)}else g.push({pile:it.p==='c',l:[{it,...s}],w:s.w,h:s.h})}
   let x=0;g.forEach((a,i)=>{const b=g[i-1];if(b)x+=a.l[0].it.p==='t'&&b.l[0].it.p==='t'?1:6;a.x=x;x+=a.w});g.w=x;return g};
@@ -40,10 +41,9 @@ const keep=()=>{(me().r??={})[coll]=rows.map(r=>r.map(i=>i.k));while(me().r[coll
 /* ---------- affichage ---------- */
 const deco=(d,c='')=>`<img class="${c}" src="${IMG}d-${d}.webp" alt="" draggable="false">`;
 const make=(it,B)=>{const e=document.createElement('div');if(it.d){e.innerHTML=`<button class="it o" data-k="${it.k}" aria-label="${DECO[it.d][0]}">${deco(it.d)}</button>`;return e.firstChild}
-  const b=B[it.id],n=num2(b.id),s=size(it,B),t=esc(b.title.replace(/\s+[-–]\s+tome/i,' tome')),c=it.p;
+  const b=B[it.id],s=size(it,B),c=it.p;
   if(c==='f')e.innerHTML=`<button class="it f" data-k="${esc(it.k)}" aria-label="${esc(b.title)}">${cover(b)}</button>`;
-  else{const L=s.h>s.w?s.h:s.w,W=c==='t'?s.w:s.h,two=W>27&&b.title.length>16,z=Math.max(7,Math.min(two?W*.36:W*.52,14,(L-(W>23?50:26))/(Math.max(...b.title.split(/\s+/).map(w=>w.length))*.7),(L-34)*(two?1.75:.95)/(b.title.length*.56)));
-    e.innerHTML=`<button class="it ${c} m${n%4}" data-k="${esc(it.k)}" ${tintOf(b)};--z:${z.toFixed(1)}" aria-label="${esc(b.title)}"><span class="dos"><b>${t}</b>${W>23?`<small>${esc(b.author.split(' ').at(-1))}</small>`:''}</span></button>`}
+  else{e.innerHTML=`<button class="it ${c}" data-k="${esc(it.k)}" aria-label="${esc(b.title)}"></button>`;TR.put(e.firstChild,b,c==='t'?s.w:s.h,c==='t'?s.h:s.w,U,c==='c')}
   return e.firstChild};
 const at=(x,y)=>`translate(${(x*U).toFixed(2)}px,${(y*U).toFixed(2)}px)`;
 /* place chaque objet ; un trou reste ouvert là où le livre tenu va tomber */
@@ -76,7 +76,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.it,.bloc,#ra
 /* ---------- feuilles : un livre, le style, la déco ---------- */
 const POSE={t:'Tranche',f:'De face',c:'Couché'};
 const sheetBook=k=>{const i=parse(k);if(i.d)return show(head(DECO[i.d][0])+`<div class="un-objet">${deco(i.d)}</div><button class="main" data-sh="oter" data-v="${i.d}">Retirer de l’étagère</button>`);const b=books()[i.id];if(!b)return;
-  show(head('Sur l’étagère')+`<div class="row" style="gap:16px;align-items:flex-start">${cover(b)}<div class="grow"><b class="t">${esc(b.title)}</b><p class="soft">${esc(b.author)}</p></div></div><div class="seg">${Object.entries(POSE).map(([p,n])=>`<button data-sh="pose" data-v="${p}" data-k="${esc(k)}" aria-pressed="${p===i.p}">${n}</button>`).join('')}</div><button class="main" data-open="${esc(b.id)}">Voir la fiche du livre</button>`)};
+  show(head('Sur l’étagère')+`<div class="row" style="gap:16px;align-items:flex-start">${cover(b)}<div class="grow"><b class="t">${esc(b.title)}</b><p class="soft">${esc(b.author)}</p></div></div><div class="seg">${Object.entries(POSE).map(([p,n])=>`<button data-sh="pose" data-v="${p}" data-k="${esc(k)}" aria-pressed="${p===i.p}">${n}</button>`).join('')}</div><button class="main" data-open="${esc(b.id)}">Voir la fiche du livre</button>${TR.field(b)}`)};
 const sheetStyle=()=>show(head('Choisis ton étagère')+`<div class="styles">${Object.entries(STYLE).map(([k,s])=>`<button data-sh="prendre" data-v="${k}" aria-pressed="${k===style()}"><img src="${IMG}${k}-porte.webp" alt="" loading="lazy"><b>${s.n}</b><small>${s.s}</small></button>`).join('')}</div><h2 style="margin:6px 0 0">Ranger pour moi</h2><p class="soft">Les livres changent de place d’un coup. Tu peux ensuite les bouger un par un.</p><div class="row wrap">${['auteur','couleur','taille'].map(k=>`<button class="quiet" data-sh="ranger" data-v="${k}">Par ${k}</button>`).join('')}</div>`);
 const sheetDeco=()=>{const on=new Set(rows.flat().filter(i=>i.d).map(i=>i.d)),mine=STYLE[style()].deco,g=l=>`<div class="objets">${l.map(d=>`<button data-sh="objet" data-v="${d}" aria-pressed="${on.has(d)}"><span>${deco(d)}</span>${DECO[d][0]}</button>`).join('')}</div>`,y=dlg.open&&dlg.querySelector('.objets')?dlg.scrollTop:0;show(head('Déco')+`<p class="soft">Touche un objet pour le poser ou le retirer.</p><h2 style="margin:0">Pour ton étagère ${STYLE[style()].n}</h2>${g(mine)}<h2 style="margin:6px 0 0">Tous les autres</h2>${g(Object.keys(DECO).filter(d=>!mine.includes(d)))}`);dlg.scrollTop=y};
 const swap=d=>{const B=books(),k='*'+d;if(rows.some(r=>r.some(i=>i.k===k)))rows=rows.map(r=>r.filter(i=>i.k!==k));else{const it=parse(k),o=node.querySelector('.poses').getBoundingClientRect(),from=Math.max(0,Math.min(rows.length-1,Math.floor(-o.top/U/ROW)+1));let r=rows.findIndex((l,i)=>i>=from&&groups([...l,it],B).w<=WIDE);if(r<0)r=rows.findIndex(l=>groups([...l,it],B).w<=WIDE);rows[r<0?rows.length-1:r].push(it)}rows=fit(rows,B);place(rows,B);keep()};
@@ -116,7 +116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ranger-pag
 
 /* la porte est chargée d'avance pour s'ouvrir sans attendre */
 let ready='';const ahead=()=>{const k=style();if(ready===k)return;ready=k;for(const n of['cadre','battants','haut','rang1'])new Image().src=IMG+k+'-'+n+'.webp'};
-const mount=tab=>{if(me().on||tab==='lib')setTimeout(ahead,600);const on=tab==='lib'&&!!me().on,s=STYLE[style()];document.body.dataset.shelf=on?style():'';document.body.classList.toggle('sombre',on&&!!s.clair);if(!on){node=null;return}const slot=$('#shelf-ici');node=document.createElement('div');slot.replaceWith(node);paint()};
+const mount=tab=>{if(tab==='read')for(const e of document.querySelectorAll('#view .today .spine[data-open]')){const b=app.book(e.dataset.open);if(b)TR.put(e,b,e.clientWidth*.7,e.clientHeight*.7,1/.7,false)}if(me().on||tab==='lib')setTimeout(ahead,600);const on=tab==='lib'&&!!me().on,s=STYLE[style()];document.body.dataset.shelf=on?style():'';document.body.classList.toggle('sombre',on&&!!s.clair);if(!on){node=null;return}const slot=$('#shelf-ici');node=document.createElement('div');slot.replaceWith(node);paint()};
 return{get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(COLL,s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
 };
 /* ce qui vient d'une sauvegarde est vérifié avant d'être gardé */

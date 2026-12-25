@@ -62,7 +62,7 @@ const owner=()=>{const o=mem(PROP,null);return!o||o===uid()};
 const print=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+'-'+t.length};
 let copyTimer,copying=false,lastTry=0;
 const backup=async force=>{if(!ses||!prof||copying||!navigator.onLine)return false;const d=app.data();if(!Object.keys(d.books).length||!owner())return false;
-  let t=JSON.stringify(d);if(new Blob([t]).size>45e5)t=JSON.stringify({...d,books:Object.fromEntries(Object.entries(d.books).map(([k,b])=>{const{img,...r}=b;return[k,r]}))});
+  let t=JSON.stringify(d);if(new Blob([t]).size>45e5)t=JSON.stringify({...d,books:Object.fromEntries(Object.entries(d.books).map(([k,b])=>{const{img,dos,...r}=b;return[k,r]}))});
   const h=uid()+print(t),last=mem(COPIE,{});if(last.h===h)return true;if(!force&&Date.now()-lastTry<120000){clearTimeout(copyTimer);copyTimer=setTimeout(backup,120000);return false}
   copying=true;lastTry=Date.now();try{await db('bibliotheques',{method:'POST',body:{contenu:JSON.parse(t)}});put(PROP,uid());put(COPIE,{h,at:Date.now()});if(shared)await share(true);return true}catch(e){console.warn(e);return false}finally{copying=false}};
 const changed=()=>{if(!ses)return;clearTimeout(copyTimer);copyTimer=setTimeout(backup,15000)};
