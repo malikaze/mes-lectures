@@ -144,6 +144,6 @@ const straighten=()=>{const s=P.c,q=P.q.map(([x,y])=>[x*s.width,y*s.height]),L=(
 document.addEventListener('change',e=>{if(e.target.id!=='tr-photo'||!e.target.files[0])return;const b=app.book(e.target.dataset.id);if(b)open(b,e.target.files[0])});
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-tr]');if(!t)return;if(t.dataset.tr==='ok'&&P){let v;try{v=straighten()}catch(x){return say('Place les quatre points sur les coins de la tranche.')}const b=P.b;P=null;if(app.dos(b.id,v)){drop(b.id);dlg.close();app.done(b.id);say('La vraie tranche est sur ton étagère')}}else if(t.dataset.tr==='non'){const id=t.dataset.id;if(app.dos(id,null)){drop(id);dlg.close();say('Photo retirée')}}});
 const field=b=>`<label class="pick quiet">${b.dos?'Reprendre la photo de la tranche':'Photographier la vraie tranche'}<input id="tr-photo" data-id="${esc(b.id)}" type="file" accept="image/*"></label>${b.dos?`<button class="link" data-tr="non" data-id="${esc(b.id)}" style="text-decoration:underline">Retirer la photo de la tranche</button>`:''}`;
-return{put,field}};
+return{put,field,photo:picture,image:draw,plain:(b,w,h,k)=>print(b,w,h,k,null)}};
 /* ce qui vient d'une sauvegarde est vérifié avant d'être gardé */
 globalThis.Tranches.clean=d=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(d?.i??'')&&d.r>=.04&&d.r<=.6?{i:d.i,r:+d.r}:null;

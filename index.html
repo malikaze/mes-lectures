@@ -106,7 +106,7 @@ html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}.haut-
 <form class="search" id="sform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Titre, auteur…" aria-label="Chercher un livre"></form>
 <div id="hits"></div></div></main>
 <nav id="nav" aria-label="Rubriques"></nav><dialog id="dlg"></dialog><div id="toast" hidden role="status"><span class="grow"></span><button id="undo">Annuler</button></div>
-<script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script>
+<script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script><script src="bilan.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -150,7 +150,7 @@ const book3d=(b,c='')=>`<span class="b3d ${c}" ${tintOf(b)}">${cover(b)}<i></i><
 const miss=i=>{if(navigator.onLine)failed.add(i.getAttribute('src'));const[u,...n]=i.dataset.next.split(' ').filter(Boolean);if(u){i.dataset.next=n.join(' ');i.src=u}else i.remove()};
 
 /* ---------- données : books {id: livre}, months {"2026-12": {days: {d24: [séances]}}}, prefs ---------- */
-let coin=null,books={},months={},prefs={daily:20,yearly:12,unit:'p'},tab='read',yr=today().slice(0,4),hint=false,libTab='reading',libQ='',month=today().slice(0,7),picked=today(),ready=false,writable=false;
+let coin=null,bilan=null,books={},months={},prefs={daily:20,yearly:12,unit:'p'},tab='read',yr=today().slice(0,4),hint=false,libTab='reading',libQ='',month=today().slice(0,7),picked=today(),ready=false,writable=false;
 const KEY='mes-lectures-v1';let club=null;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({books,months,prefs}));club?.changed();return true}catch{say('Pas enregistré : la mémoire de l’application est pleine. Retire des photos de couverture.');return false}};
 const store={book:persist,month:persist,prefs:persist};
@@ -270,9 +270,9 @@ stats(){const t=today(),y=month.slice(0,4),n=daysIn(month),first=(dateOf(month+'
   <div class="key"><span><i style="background:#f3c3cf"></i>Meilleure série</span><span><i style="background:#dedee3"></i>Jours lus</span><span><i style="background:var(--card)"></i>Pas de lecture</span></div>
   ${picked.startsWith(month)?`<h2 style="margin:22px 0 10px">${cap(fmt(picked,{weekday:'long',day:'numeric',month:'long'}))}</h2>${s.length?s.map((x,i)=>`<div class="log"><span class="soft">${esc(x.h)}</span><span>${esc(books[x.b]?.title??x.t)}${!x.e&&x.to>x.from?`<br><small class="soft">de la page ${num(x.from)} à la page ${num(x.to)}</small>`:''}</span><b>${x.n&&!x.e?pl(x.n,'page'):'Lu'}</b><button class="x" data-cut="${i}" aria-label="Retirer cette lecture">×</button></div>`).join(''):'<p class="soft">Rien de noté ce jour-là.</p>'}<button class="quiet" id="late" style="margin-top:12px">J’ai lu ce jour-là</button>`:''}
   ${loose.length?`<p class="soft" style="margin-top:16px">Lu ce mois-ci, sans jour précis : ${loose.map(x=>esc(books[x.b]?.title??x.t)+' ('+pl(x.n,'page')+')').join(', ')}.</p>`:''}
-  <div class="facts"><div><b>${num(monthPages(month))}</b><span class="soft">${monthPages(month)<2?'page':'pages'} ce mois</span></div><div><b>${lus}</b><span class="soft">${lus<2?'jour lu':'jours lus'}</span></div><div><b>${ended.length}</b><span class="soft">${ended.length<2?'livre fini':'livres finis'}</span></div></div></section>`,genres:mix,annee:`<section class="panel"><div class="row" style="justify-content:space-between"><div><p>Livres terminés en ${yr}</p><p class="fig">${fy.length}</p></div><div class="row" style="gap:6px"><button class="quiet" data-year="-1" aria-label="Année précédente">‹</button><button class="quiet" data-year="1" aria-label="Année suivante" ${yr>=t.slice(0,4)?'disabled style="opacity:.35"':''}>›</button></div></div>
+  <div class="facts"><div><b>${num(monthPages(month))}</b><span class="soft">${monthPages(month)<2?'page':'pages'} ce mois</span></div><div><b>${lus}</b><span class="soft">${lus<2?'jour lu':'jours lus'}</span></div><div><b>${ended.length}</b><span class="soft">${ended.length<2?'livre fini':'livres finis'}</span></div></div>${bilan?.button(month,'Partager mon bilan '+(/^[ao]/.test(fmt(month+'-01',{month:'long'}))?'d’':'de ')+fmt(month+'-01',{month:'long'}))??''}</section>`,genres:mix,annee:`<section class="panel"><div class="row" style="justify-content:space-between"><div><p>Livres terminés en ${yr}</p><p class="fig">${fy.length}</p></div><div class="row" style="gap:6px"><button class="quiet" data-year="-1" aria-label="Année précédente">‹</button><button class="quiet" data-year="1" aria-label="Année suivante" ${yr>=t.slice(0,4)?'disabled style="opacity:.35"':''}>›</button></div></div>
   <div style="margin-top:12px">${ms.map(m=>{const l=finished(m).sort((a,b)=>a.end.localeCompare(b.end)),pg=monthPages(m);return`<button class="mrow" data-to-month="${m}" ${m>tm?'disabled style="opacity:.45"':''} aria-label="${fmt(m+'-01',{month:'long'})}, ${pl(l.length,'livre')}, ${pl(pg,'page')}"><span>${cap(fmt(m+'-01',{month:'short'}))}</span><span class="mbar">${l.length?`<span><em>${l.length}</em>${l.slice(-6).map(b=>cover(b).replace('class="cover','class="mini cover')).join('')}</span>`:''}</span><span>${pg?num(pg)+' p.':''}</span></button>`}).join('')}</div>
-  <p class="soft" style="margin-top:12px">${pl(ms.reduce((a,m)=>a+monthPages(m),0),'page')} en ${yr}. ${of('done').filter(b=>!b.end).length?`<button class="link" id="undated" style="text-decoration:underline">${pl(of('done').filter(b=>!b.end).length,'livre lu','livres lus')} sans date</button>`:''}</p></section>`})}};
+  <p class="soft" style="margin-top:12px">${pl(ms.reduce((a,m)=>a+monthPages(m),0),'page')} en ${yr}. ${of('done').filter(b=>!b.end).length?`<button class="link" id="undated" style="text-decoration:underline">${pl(of('done').filter(b=>!b.end).length,'livre lu','livres lus')} sans date</button>`:''}</p>${bilan?.button(yr,'Partager mon bilan '+yr)??''}</section>`})}};
 const draw=()=>{if(!ready||coin?.busy)return;const f=document.activeElement,keep=f?.id&&$('#view').contains(f)?[f.id,f.value,f.selectionStart]:null,typed=[...document.querySelectorAll('#view [data-to] input')].filter(i=>i.value&&i.id!==keep?.[0]).map(i=>[i.id,i.value]);
   $('#title').textContent={read:'Mes lectures',find:'Trouver un livre',lib:'Ma bibliothèque',stats:'Mon profil',other:''}[tab];$('#top').hidden=tab==='other'||tab==='stats'&&!!club;if($('#mails').hidden=!(tab==='read'&&club?.logged),!$('#mails').hidden)club.paint();
   $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-go="${k}" ${k===(tab==='other'?'read':tab)?'aria-current="page"':''}>${svg(k)}${v}</button>`).join('');
@@ -519,9 +519,11 @@ try{club=globalThis.Lecteurs?.({$,esc,say,show,head,dlg,draw,cover,cap,fmt,num,p
   summary:()=>{const y=today().slice(0,4),l=finished(y).sort((a,b)=>b.end.localeCompare(a.end));return{y:+y,t:l.length,g:genreCount().l,l:l.slice(0,60).map(b=>[b.title,b.author,covOf(b)])}},
   visit:()=>{if(tab!=='other')wasAt=[tab,scrollY];tab='other';draw();scrollTo(0,0)},back:()=>{go(wasAt[0]);scrollTo(0,wasAt[1])},
   file:(o,n)=>giveFile(o,n)})??null}catch(e){console.error(e)}
+/* image de bilan à partager : bilan.js */
+try{bilan=coin&&globalThis.Bilan?.({$,esc,say,show,head,dlg,num,cap,fmt,plain,today,daysIn,sessions,finished,monthPages,loose:m=>months[m]?.loose??[],books:()=>books,srcs,genre:mainGenre,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)]},coin,club)||null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261225234500';let looked=0;
+const V='20261226003000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);
