@@ -1,6 +1,6 @@
 /* Profil, comptes, stories et lecteurs. La bibliothèque reste gérée par index.html : ici on ne fait que la copier en ligne, jamais l'effacer.
    La clé ci-dessous est publique par nature : ce sont les règles de la base (base/communaute.sql) qui protègent les données. Ne jamais mettre ici une clé « secret » ou « service_role ». */
-globalThis.Lecteurs=(app,CFG={url:'',key:'',...globalThis.LECTEURS_CFG})=>{
+globalThis.Lecteurs=(app,CFG={url:'https://rauvmtkcfmfbyckonusw.supabase.co',key:'sb_publishable_tIm6yQjLxrIxUp9pycarQg_bfa8dLun',...globalThis.LECTEURS_CFG})=>{
 const{$,esc,say,show,head,dlg,draw,cover,cap,fmt,num,pl,kitty}=app,on=!!CFG.url;
 const MOI='mes-lectures-profil',SES='mes-lectures-compte',VUS='mes-lectures-stories-vues',PROP='mes-lectures-proprietaire',COPIE='mes-lectures-copie-en-ligne';
 const mem=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};

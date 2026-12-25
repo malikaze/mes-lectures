@@ -14,4 +14,4 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Fichiers
 
-`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes et les stories. Cette partie reste cachée tant que l'adresse du service de comptes n'est pas remplie en haut de `lecteurs.js`. `base/communaute.sql` crée la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
+`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes et les stories. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` crée la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
