@@ -51,6 +51,7 @@ const paint=async(k,s)=>{const f=facts(k),r=hasard(k),c=document.createElement('
       Y+=l.length*44-6+(!i&&f.fin.length>1&&b.rating>=4?12:0);x.font='500 28px Figtree';x.fillStyle='#4a4446';x.fillText(court(x,b.author,385),X+44,Y);Y+=58}
     if(L.length>vus){x.font='600 30px Figtree';x.fillStyle=ROUGE;x.fillText('et '+(L.length-vus)+(L.length-vus>1?' autres livres':' autre livre'),-348,Y)}
     else if(L.length<3){x.font=`600 40px ${SERIF}`;x.fillStyle=ROUGE;x.fillText('Lire n’est',-392,170);x.fillText('pas une course.',-392,214)}});
+  at(x,838,164,8,()=>{x.globalCompositeOperation='multiply';x.drawImage(I.tampon,-114,-72,228,143)});
   /* les chiffres, en clair sur un papier rouge foncé */
   at(x,812,700,3.5,()=>{const w=380,h=463,n=f.four.length;shadow(x,22,9,'#1a050866');x.drawImage(I.carte,-w/2,-h/2,w,h);flatten(x);x.textAlign='center';
     f.four.forEach(([v,t],i)=>{const X=n<2?0:n===3&&i===2?0:(i%2?82:-82),Y=n<3?0:i<2?-88:106;x.fillStyle='#fffaf3';fit(x,v,138,96,z=>`600 ${z}px ${SERIF}`);x.fillText(v,X,Y);x.font='600 27px Figtree';x.fillStyle='#f0e4d8';const q=t.split(' ');x.fillText(q[0],X,Y+38);x.fillText(q.slice(1).join(' '),X,Y+70)})});
@@ -58,7 +59,6 @@ const paint=async(k,s)=>{const f=facts(k),r=hasard(k),c=document.createElement('
   /* les couvertures, puis la poche de l'enveloppe par-dessus */
   const P=places(list.length,r);for(const i of P.map((_,i)=>i))livre(x,list[i],photos[i],P[i].X,P[i].Y,P[i].w,P[i].d);
   pose(x,I['enveloppe-poche'],540,1390,930,-2,22,-4,'#3a0a1240');
-  at(x,858,1748,-9,()=>{x.globalCompositeOperation='multiply';x.drawImage(I.tampon,-128,-80,256,161)});
   /* deux pans de ruban plat sous le sceau */
   for(const[d,l]of[[13,190],[-11,168]])at(x,548,1705,d,()=>{shadow(x,8,5,'#1a050859');const g=x.createLinearGradient(-19,0,19,0);for(const[p,c]of[[0,'#4a0710'],[.4,'#7c1420'],[1,'#4f0811']])g.addColorStop(p,c);x.fillStyle=g;x.beginPath();x.moveTo(-19,0);x.lineTo(19,0);x.lineTo(19,l);x.lineTo(0,l-20);x.lineTo(-19,l);x.fill()});
   pose(x,I.cire,548,1690,196,4,16,9,'#2a060c80');pose(x,I.chat,196,1752,250,-6,14,7);
