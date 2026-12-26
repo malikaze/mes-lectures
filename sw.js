@@ -1,5 +1,5 @@
 /* Réseau d'abord, copie locale si l'iPhone est hors ligne. */
-const CACHE='mes-lectures',FILES=['./','books.json','lecteurs.js','lecteurs.css','etageres.js','tranches.js','bilan.js','titres.json','etageres.css','manifest.webmanifest','icon-192.png','fonts/figtree-latin-wght-normal.woff2','fonts/young-serif-latin-400-normal.woff2','fonts/cinzel-latin-700-normal.woff2','fonts/oswald-latin-600-normal.woff2','fonts/playfair-display-latin-700-normal.woff2','fonts/eb-garamond-latin-600-normal.woff2'];
+const CACHE='mes-lectures',FILES=['./','books.json','lecteurs.js','lecteurs.css','etageres.js','tranches.js','bilan.js','titres.json','etageres.css','manifest.webmanifest','icon-192.png','fonts/figtree-latin-wght-normal.woff2','logo.webp','sceau.webp','fonts/cinzel-latin-700-normal.woff2','fonts/oswald-latin-600-normal.woff2','fonts/playfair-display-latin-700-normal.woff2','fonts/eb-garamond-latin-wght-normal.woff2'];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(registration.scope))return;

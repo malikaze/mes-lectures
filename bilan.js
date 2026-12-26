@@ -1,6 +1,6 @@
 /* Bilan du mois ou de l'année : une image 1080 × 1920 à partager, dessinée sur l'appareil. Rien n'est envoyé en ligne et aucun livre n'est modifié. */
 globalThis.Bilan=(app,coin,club)=>{
-const{$,show,head,dlg,say,num,cap,fmt,esc}=app,{TR,STYLE,DECO,size}=coin.outils,NOM='Mes lectures',W=1080,H=1920,U=W/390,LEFT=29,WIDE=332,ROW=168,FLOOR=19;
+const{$,show,head,dlg,say,num,cap,fmt,esc}=app,{TR,STYLE,DECO,size}=coin.outils,NOM='The Reading Society',W=1080,H=1920,U=W/390,LEFT=29,WIDE=332,ROW=168,FLOOR=19;
 const MUR={fantasy:['#2c1d14','#120b07'],romance:['#fdf3f0','#f3d3d0'],noir:['#2a2a2d','#0d0d0e'],blanc:['#fbf9f6','#e9e4dd'],classique:['#1f3a30','#0b1712'],thriller:['#2b1a1e','#0c0709'],sf:['#16233d','#070c16']};
 const after=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('trop long')),ms))]);
 const pics=new Map(),pic=n=>{if(!pics.has(n)){const i=new Image;i.src='etageres/'+n+'.webp';pics.set(n,i.decode().then(()=>i,e=>{pics.delete(n);throw e}))}return pics.get(n)};
@@ -21,7 +21,7 @@ const wrap=(x,t,max,n)=>{const l=[''];for(const w of t.split(/\s+/)){const s=(l.
 const face=async(x,b,X,Y,w,h)=>{let m=null;for(const u of app.srcs(b))try{m=await after(TR.photo(u),9000);break}catch(e){console.warn(e)}
   x.save();shadow(x,16,8);x.fillStyle=app.tint(b);x.beginPath();x.roundRect(X,Y,w,h,[4,8,8,4]);x.fill();flatten(x);x.clip();
   if(m){const k=Math.max(w/m.width,h/m.height);x.imageSmoothingQuality='high';x.drawImage(m,X+(w-m.width*k)/2,Y+(h-m.height*k)/2,m.width*k,m.height*k)}
-  else{x.fillStyle='#171717';x.textAlign='left';x.textBaseline='alphabetic';x.font='400 30px "Young Serif"';wrap(x,b.title,w-46,5).forEach((l,i)=>x.fillText(l,X+28,Y+48+i*34));x.font='500 19px Figtree';wrap(x,b.author,w-46,2).forEach((l,i)=>x.fillText(l,X+28,Y+h-42+i*22))}
+  else{x.fillStyle='#171717';x.textAlign='left';x.textBaseline='alphabetic';x.font='500 34px "EB Garamond"';wrap(x,b.title,w-46,5).forEach((l,i)=>x.fillText(l,X+28,Y+48+i*34));x.font='500 19px Figtree';wrap(x,b.author,w-46,2).forEach((l,i)=>x.fillText(l,X+28,Y+h-42+i*22))}
   const g=x.createLinearGradient(X,0,X+w,0);for(const[p,c]of[[0,'#0005'],[.03,'#fff4'],[.055,'#0004'],[.1,'#0000'],[.45,'#ffffff18'],[1,'#0002']])g.addColorStop(p,c);x.fillStyle=g;x.fillRect(X,Y,w,h);x.restore()};
 const spine=async(b,w,h)=>{let c=null;return after(TR.image(b,w,h,U,v=>c=v),9000).catch(()=>null).then(v=>v??c??TR.plain(b,w,h,U))};
 const thing=async(x,d,X,base,h)=>{const m=await pic('d-'+d),w=h*DECO[d][1];x.save();shadow(x,9,5,'#0009');x.drawImage(m,X*U,base-h*U,w*U,h*U);x.restore()};
@@ -32,11 +32,11 @@ const lower=(B,s)=>{const D=STYLE[s].deco.filter(d=>d!=='chat').map(d=>({d,w:DEC
   const cut=Math.ceil(take.length/Math.max(1,deco.length-1)),G=[];deco.forEach((o,i)=>{G.push([o]);const l=take.slice(i*cut,(i+1)*cut);if(l.length)G.push(l)});
   const wide=G.map(l=>l.reduce((a,i)=>a+i.w,0)+l.length-1),sum=wide.reduce((a,v)=>a+v,0),gap=Math.min(30,(WIDE-sum)/Math.max(1,G.length-1));let X=LEFT+(WIDE-sum-gap*(G.length-1))/2;const out=[];G.forEach((l,i)=>{let at=X;for(const o of l){out.push({...o,X:at});at+=o.w+1}X+=wide[i]+gap});return out};
 const paint=async(k,s)=>{const f=facts(k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),S=STYLE[s],ink=S.clair?'#fff':'#3a2027',soft=S.clair?'#ffffffc9':'#6b4a53';
-  await Promise.all(['400 90px "Young Serif"','500 32px Figtree','600 32px Figtree'].map(t=>document.fonts.load(t,'Aé0'))).catch(()=>{});
+  await Promise.all(['500 90px "EB Garamond"','500 32px Figtree','600 32px Figtree'].map(t=>document.fonts.load(t,'Aé0'))).catch(()=>{});
   const top=x.createRadialGradient(W/2,420,60,W/2,700,1350);top.addColorStop(0,MUR[s][0]);top.addColorStop(1,MUR[s][1]);x.fillStyle=top;x.fillRect(0,0,W,H);
-  x.textAlign='center';x.fillStyle=soft;x.font='600 40px Figtree';const[small,big]=title(k);x.fillText(small,W/2,186);x.fillStyle=ink;let z=f.an?170:112;x.font=`400 ${z}px "Young Serif"`;while(x.measureText(big).width>W-120)x.font=`400 ${--z}px "Young Serif"`;x.fillText(big,W/2,f.an?336:314);
+  x.textAlign='center';x.fillStyle=soft;x.font='600 40px Figtree';const[small,big]=title(k);x.fillText(small,W/2,186);x.fillStyle=ink;let z=f.an?190:128;x.font=`500 ${z}px "EB Garamond"`;while(x.measureText(big).width>W-120)x.font=`500 ${--z}px "EB Garamond"`;x.fillText(big,W/2,f.an?336:314);
   /* quatre chiffres, tous à la même taille */
-  const n=f.four.length,cw=(W-96)/Math.max(n,1);z=86;x.font=`400 ${z}px "Young Serif"`;while(f.four.some(q=>x.measureText(q[0]).width>cw-26))x.font=`400 ${--z}px "Young Serif"`;const nf=x.font;
+  const n=f.four.length,cw=(W-96)/Math.max(n,1);z=100;x.font=`500 ${z}px "EB Garamond"`;while(f.four.some(q=>x.measureText(q[0]).width>cw-26))x.font=`500 ${--z}px "EB Garamond"`;const nf=x.font;
   f.four.forEach(([v,t],i)=>{const X=48+cw*(i+.5);x.font=nf;x.fillStyle=ink;x.fillText(v,X,470);x.font='500 31px Figtree';x.fillStyle=soft;const w=t.split(' ');x.fillText(w[0],X,516);x.fillText(w.slice(1).join(' '),X,552);if(i){x.globalAlpha=.28;x.fillStyle=ink;x.fillRect(48+cw*i,408,2,140);x.globalAlpha=1}});
   /* le meuble */
   const haut=await pic(s+'-haut'),hh=W*haut.height/haut.width,free=H-566-hh-2*ROW*U-120,y0=566+Math.max(0,free*.42);x.drawImage(haut,0,y0,W,hh+1);
@@ -44,7 +44,7 @@ const paint=async(k,s)=>{const f=facts(k),c=document.createElement('canvas');c.w
   const base=r=>y0+hh+((r+1)*ROW-FLOOR)*U,three=f.list.slice(0,3),ch=118,cwu=ch*.665,cat=96*DECO.chat[1],tot=three.length*(cwu+8)+cat;let X=LEFT+(WIDE-tot)/2;
   for(const b of three){await face(x,b,X*U,base(0)-ch*U,cwu*U,ch*U);X+=cwu+8}await thing(x,'chat',X,base(0),96);
   for(const o of lower(f.list.slice(3),s)){if(o.d)await thing(x,o.d,o.X,base(1),o.h);else{const m=await spine(o.b,o.w,o.h);x.save();shadow(x,9,3);x.drawImage(m,o.X*U,base(1)-o.h*U,o.w*U,o.h*U);x.restore()}}
-  const foot=y0+hh+2*ROW*U,mid=(foot+H)/2;x.textAlign='center';if(f.genre){x.font='500 34px Figtree';x.fillStyle=soft;x.fillText('Genre le plus lu : '+f.genre,W/2,mid-6)}x.font='400 36px "Young Serif"';x.fillStyle=ink;x.fillText(NOM,W/2,mid+(f.genre?36:12));
+  const foot=y0+hh+2*ROW*U,mid=(foot+H)/2;x.textAlign='center';if(f.genre){x.font='500 34px Figtree';x.fillStyle=soft;x.fillText('Genre le plus lu : '+f.genre,W/2,mid-6)}x.font='500 42px "EB Garamond"';x.fillStyle=ink;x.fillText(NOM,W/2,mid+(f.genre?36:12));
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/jpeg',.93))};
 
 /* ---------- la fiche ---------- */

@@ -1,4 +1,4 @@
-# Mes lectures
+# Reading Society
 
 Application de suivi de lecture : bibliothèque, profil, pages lues par jour, par mois et par année.
 
@@ -14,7 +14,7 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Fichiers
 
-`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` puis `base/messages.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. Les polices Figtree et Young Serif sont sous licence OFL (voir `fonts/`).
+`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` puis `base/messages.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. `logo.webp` et `sceau.webp` sont le logo et le sceau de The Reading Society. Les titres et les noms de livres sont en EB Garamond, le reste en Figtree : deux polices sous licence OFL (voir `fonts/`).
 
 ## Bilan à partager
 
@@ -24,4 +24,8 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 `etageres.js` et `etageres.css` dessinent la Bibliothèque en étagère (livres à déplacer, déco, porte) et permettent de changer l'ordre des blocs de l'Accueil et du Profil. La place des livres est gardée dans `prefs.shelf`, l'ordre des blocs dans `prefs.blocs` : les livres eux-mêmes ne sont jamais modifiés. Les images du dossier `etageres/` sont des rendus 3D faits pour l'application. Exception : la porte `fantasy-cadre`, `fantasy-battants`, `fantasy-anneau` et `fantasy-porte` vient d'une image trouvée en ligne, dont les droits restent à vérifier avant une ouverture au public.
 
-`tranches.js` dessine la tranche de chaque livre à partir de sa couverture, ou montre la photo prise par la personne (`b.dos`). L'image et les lettres du titre viennent de la vraie couverture. `titres.json` dit où sont les textes sur chaque couverture du catalogue. Pour un autre livre, `textes/` les repère sur l'appareil, sans rien envoyer : ONNX Runtime Web (Microsoft, licence MIT) et le modèle de détection PP-OCRv3 (PaddleOCR, licence Apache 2.0). Les polices Cinzel, Oswald, Playfair Display et EB Garamond sont sous licence OFL (voir `fonts/`).
+`tranches.js` dessine la tranche de chaque livre à partir de sa couverture, ou montre la photo prise par la personne (`b.dos`). L'image et les lettres du titre viennent de la vraie couverture. `titres.json` dit où sont les textes sur chaque couverture du catalogue. Pour un autre livre, `textes/` les repère sur l'appareil, sans rien envoyer : ONNX Runtime Web (Microsoft, licence MIT) et le modèle de détection PP-OCRv3 (PaddleOCR, licence Apache 2.0). Les polices Cinzel, Oswald et Playfair Display sont sous licence OFL (voir `fonts/`).
+
+## Couleurs
+
+Rouge cire `#5E0A12` (logo, titres, boutons), beige `#F0E4D8` (accueil, jours lus), rose clair `#F9DFE5` (petits boutons, bulles). Pages blanches, texte noir. Dans le CSS : `--rouge`, `--beige`, `--tint`.
