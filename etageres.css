@@ -36,6 +36,3 @@ body[data-shelf]:not([data-shelf=""]){background:var(--mur)}.sombre #title{color
 .poudre i{position:absolute;width:calc(3px*var(--t));height:calc(3px*var(--t));border-radius:50%;background:var(--p);box-shadow:0 0 9px 2px var(--p);opacity:0}.la .poudre i{animation:vole 2s var(--d) ease-in-out}@keyframes vole{25%{opacity:.95}to{opacity:0;transform:translate(var(--x),-120px)}}.k-romance .poudre i{width:calc(6px*var(--t));height:calc(5px*var(--t));border-radius:80% 20% 70% 30%;box-shadow:none}.k-romance.la .poudre i{animation-name:tombe}@keyframes tombe{25%{opacity:1}to{opacity:0;transform:translate(var(--x),130px) rotate(200deg)}}.k-noir .poudre,.k-blanc .poudre{display:none}
 @media(prefers-reduced-motion:reduce){.it,.ligne{transition:none}}
 @media(max-width:359px){.barre select{font-size:18px}.etag .barre button{padding:0 12px}}
-/* écriture à la main du bilan */
-@font-face{font-family:"Pinyon Script";src:url(fonts/pinyon-script-latin-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
-@font-face{font-family:"Pinyon Script";src:url(fonts/pinyon-script-latin-ext-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
