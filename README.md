@@ -18,7 +18,7 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Bilan à partager
 
-`bilan.js` dessine sur l'appareil l'image du bilan du mois ou de l'année (1080 × 1920), en collage de papier : une lettre froissée avec les livres, quatre chiffres sur un papier déchiré, et les couvertures qui sortent d'une enveloppe. Trois fonds au choix : beige, rouge ou noir. Les boutons sont dans le Profil. Les images du dossier `bilan/` sont faites pour l'application (le texte de la page déchirée est de Proust, dans le domaine public).
+`bilan.js` dessine sur l'appareil l'image du bilan du mois ou de l'année (1080 × 1920), en collage de papier : une lettre froissée avec les livres, quatre chiffres sur un papier déchiré, et les couvertures qui sortent d'une enveloppe. Trois fonds au choix : beige, rouge ou noir. Les boutons sont dans le Profil. Les images du dossier `bilan/` sont faites pour l'application (le texte de la page déchirée est de Proust, dans le domaine public). À l’ouverture, une courte animation (enveloppe fermée, sceau, rabat, lettre, livres) joue les mêmes éléments un par un ; elle se passe d’un toucher et ne se lance pas si le téléphone demande moins de mouvement.
 
 ## Étagères et ordre des blocs
 
