@@ -1,8 +1,8 @@
 /* Bilan du mois ou de l'année : une image 1080 × 1920 à partager, dessinée sur l'appareil. Rien n'est envoyé en ligne et aucun livre n'est modifié. */
 globalThis.Bilan=(app,coin,club)=>{
 const{$,show,head,dlg,say,num,cap,fmt,esc}=app,{TR}=coin.outils,W=1080,H=1920;
-/* couleurs du fond, tirées de la charte */
-const FOND={beige:{n:'Beige',c:'#dcc7b2'},rouge:{n:'Rouge',c:'#4d0810'},noir:{n:'Noir',c:'#2b2829'}},ROUGE='#5e0a12',SERIF='"EB Garamond"';
+/* fonds en papier froissé et déchiré, aux couleurs de la charte : bilan/fond-….webp */
+const FOND={beige:{n:'Beige'},rouge:{n:'Rouge'},noir:{n:'Noir'}},ROUGE='#5e0a12',SERIF='"EB Garamond"';
 const after=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('trop long')),ms))]);
 const pics=new Map(),pic=n=>{if(!pics.has(n)){const i=new Image;i.src='bilan/'+n+'.webp';pics.set(n,i.decode().then(()=>i,e=>{pics.delete(n);throw e}))}return pics.get(n)};
 
@@ -36,10 +36,10 @@ const souligne=(x,X,Y,w)=>{x.save();x.strokeStyle=ROUGE;x.lineWidth=4;x.lineCap=
 /* places des couvertures : de une à douze, en éventail au-dessus de l'enveloppe */
 const places=(n,r)=>{const w=n<2?330:n<3?300:n<4?272:n<6?236:n<9?206:182,rows=n<4?[n]:n<6?[n-2,2]:n<9?[4,n-4]:[4,4,n-8].filter(Boolean),out=[];
   rows.forEach((c,j)=>{const last=j===rows.length-1,Y=rows.length===1?1290:rows.length===2?[1160,1420][j]:[1100,1290,1475][j],span=Math.min(860-w*.55,(c-1)*w*(n<4?1.02:1.06)),mid=540+(j%2?14:-6);for(let i=0;i<c;i++){const q=c>1?i/(c-1)-.5:0;out.push({X:mid+q*span,Y:Y+Math.abs(q)*(last?52:30)+(r()-.5)*26,d:q*(n<4?17:16)+(r()-.5)*(n>1?17:8),w})}});return out};
-const paint=async(k,s)=>{const f=facts(k),r=hasard(k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=FOND[s];
-  const noms=['grain','page','feuille','carte','carton','enveloppe-fond','enveloppe-poche','trombone','cire','tampon','chat'],list=f.list.slice(0,12);
+const paint=async(k,s)=>{const f=facts(k),r=hasard(k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),fond='fond-'+s;
+  const noms=[fond,'page','feuille','carte','carton','enveloppe-fond','enveloppe-poche','trombone','cire','tampon'],list=f.list.slice(0,12);
   const[I,photos]=await Promise.all([Promise.all(noms.map(pic)).then(l=>Object.fromEntries(l.map((m,i)=>[noms[i],m]))),Promise.all(list.map(cover)),...[`500 90px ${SERIF}`,`600 40px ${SERIF}`,'500 32px Figtree','600 32px Figtree'].map(t=>document.fonts.load(t,'Aé0'+f.list.map(b=>b.title+b.author).join('')+f.genre).catch(()=>{}))]);
-  x.fillStyle=F.c;x.fillRect(0,0,W,H);x.globalCompositeOperation='overlay';x.drawImage(I.grain,0,0,W,H);x.globalCompositeOperation='source-over';
+  x.drawImage(I[fond],0,0,W,H);
   pose(x,I.page,905,250,640,9,26,10);pose(x,I.page,120,1330,600,-13,26,10);
   pose(x,I['enveloppe-fond'],540,1390,930,-2,40,16);
   /* la lettre : titre et liste des livres, en noir et rouge foncé sur papier clair */
@@ -61,7 +61,7 @@ const paint=async(k,s)=>{const f=facts(k),r=hasard(k),c=document.createElement('
   pose(x,I['enveloppe-poche'],540,1390,930,-2,22,-4,'#3a0a1240');
   /* deux pans de ruban plat sous le sceau */
   for(const[d,l]of[[13,190],[-11,168]])at(x,548,1705,d,()=>{shadow(x,8,5,'#1a050859');const g=x.createLinearGradient(-19,0,19,0);for(const[p,c]of[[0,'#4a0710'],[.4,'#7c1420'],[1,'#4f0811']])g.addColorStop(p,c);x.fillStyle=g;x.beginPath();x.moveTo(-19,0);x.lineTo(19,0);x.lineTo(19,l);x.lineTo(0,l-20);x.lineTo(-19,l);x.fill()});
-  pose(x,I.cire,548,1690,196,4,16,9,'#2a060c80');pose(x,I.chat,196,1752,250,-6,14,7);
+  pose(x,I.cire,548,1690,196,4,16,9,'#2a060c80');
   /* le genre, sur une étiquette déchirée */
   if(f.genre)at(x,262,944,-4,()=>{shadow(x,16,7,'#1a050859');x.drawImage(I.carton,-172,-68,344,136);flatten(x);x.textAlign='center';x.fillStyle='#4a3a34';x.font='600 24px Figtree';x.fillText('Genre le plus lu',0,-14);x.fillStyle=ROUGE;fit(x,f.genre,290,48,z=>`600 ${z}px ${SERIF}`);x.fillText(f.genre,0,34)});
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('image')),'image/jpeg',.93))};
