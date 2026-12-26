@@ -5,7 +5,7 @@ const{$,esc,pl,num,fmt,today,shift,head,show}=app,CLE='mes-lectures-badges';
 const FAMILLES={livres:'Mes livres finis',mois:'Mes grands mois',rythme:'Mon rythme',gouts:'Mes goûts'};
 /* [famille, nom, comment l'obtenir, phrase quand on le gagne, tableau] */
 const B={
-fini:['livres','Point final','Termine un livre.','Tu as terminé un livre.','Van Gogh, L’Arlésienne, 1888-1889'],
+fini:['livres','Point final','Termine un livre.','Tu as terminé un livre.','Renoir, Bouquet de chrysanthèmes, 1881'],
 livres5:['livres','La pile monte','Termine 5 livres.','Tu as terminé 5 livres.','Corot, Une femme lisant, 1869-1870'],
 livres10:['livres','La tête haute','Termine 10 livres.','Tu as terminé 10 livres.','Bronzino, Portrait d’un jeune homme, vers 1530'],
 livres25:['livres','Puits de science','Termine 25 livres.','Tu as terminé 25 livres.','Le Greco, Saint Jérôme, vers 1610'],
@@ -60,15 +60,34 @@ const ouvrir=()=>{const R=calcul();delete app.dlg.dataset.id;show(head('Mes badg
 
 /* ---------- un badge en grand : quand on le gagne, ou quand on le touche ---------- */
 const ecran=document.createElement('dialog');ecran.id='badge';document.body.append(ecran);let file=[],fete=false;
-const montrer=()=>{const id=file[0],r=calcul()[id],b=B[id],gagne=r.n>0;ecran.setAttribute('aria-label',(fete?'Nouveau badge : ':'')+b[1]);
+/* la fin d'un livre : une vraie fête, avec le livre à l'honneur, des fleurs du tableau et des confettis */
+const MOTS=['Et un de plus dans ta pile !','Encore une histoire dans la poche !','Savoure, tu l’as fini !','Ça mérite bien un bouquet !','Quelle belle aventure !','Une page se tourne, une autre t’attend.'];
+const rang=n=>num(n)+(n<2?'er':'e');
+const COUL=['#5e0a12','#e4572e','#f6b62d','#2f8f6b','#3f7fc4','#f29aa9','#fffaf0'],fleurs=new Image();let film=0,tirer=null;
+const confettis=()=>{const c=ecran.querySelector('canvas');if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches)return;cancelAnimationFrame(film);fleurs.src='badges/fleurs.webp';
+  const W=innerWidth,H=innerHeight,k=Math.min(2,devicePixelRatio||1),g=c.getContext('2d'),l=[],al=(a,b)=>a+Math.random()*(b-a);c.width=W*k;c.height=H*k;
+  const piece=(x,y,vx,vy)=>l.length<320&&l.push({x,y,vx,vy,f:Math.random()<.36,i:Math.floor(al(0,8)),s:al(.7,1.25),a:al(0,6.3),va:al(-4,4),t:al(0,6.3),vt:al(4,10)});
+  tirer=(x,y,n=50)=>{for(let i=0;i<n;i++){const a=al(0,6.3),v=al(120,520);piece(x,y,Math.cos(a)*v,Math.sin(a)*v-260)}if(!film)film=requestAnimationFrame(pas)};
+  for(let i=0;i<75;i++){piece(-10,H*.82,al(60,W*1.5),-al(H*.65,H*1.5));piece(W+10,H*.82,-al(60,W*1.5),-al(H*.65,H*1.5))}
+  let avant=0,pluie=0,age=0;const pas=t=>{const d=Math.min(.034,avant?(t-avant)/1000:.016);avant=t;age+=d;if(age>1.2&&age<6&&(pluie+=d)>.07){pluie=0;piece(al(0,W),-30,al(-30,30),al(40,120))}
+    g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);for(let i=l.length-1;i>=0;i--){const p=l[i],fin=p.f?150:190;p.vy+=620*d;if(p.vy>fin)p.vy+=(fin-p.vy)*Math.min(1,3*d);p.vx*=1-1.3*d;p.t+=p.vt*d;p.a+=p.va*d;p.x+=(p.vx+Math.sin(p.t*.5)*26)*d;p.y+=p.vy*d;if(p.y>H+40){l.splice(i,1);continue}
+      g.save();g.translate(p.x,p.y);g.rotate(p.a);if(p.f){if(fleurs.complete&&fleurs.naturalWidth){const z=30*p.s;g.drawImage(fleurs,p.i*120,0,120,120,-z/2,-z/2,z,z)}}else{g.scale(1,Math.cos(p.t));g.fillStyle=COUL[p.i%7];p.i%3?g.fillRect(-4*p.s,-7*p.s,8*p.s,14*p.s):(g.beginPath(),g.arc(0,0,5*p.s,0,6.3),g.fill())}g.restore()}
+    film=ecran.open&&(l.length||age<6)?requestAnimationFrame(pas):0;if(!film)avant=0};film=requestAnimationFrame(pas)};
+const bravo=(r,b)=>{const l=r.l,an=today().slice(0,4),n=Object.values(app.data().books).filter(x=>x.status==='done'&&x.end?.startsWith(an)).length;
+  ecran.className='joie';ecran.setAttribute('aria-label','Bravo, livre terminé');
+  ecran.innerHTML=`<div class="rayons"></div><canvas aria-hidden="true"></canvas><div class="scene bravo"><h2 aria-label="Bravo !">${[...'Bravo\u00a0!'].map((c,i)=>`<span style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</h2><p class="mot">${esc(MOTS[(r.n-1)%MOTS.length])}</p>
+  <div class="cire" data-fleurs><img src="badges/fini-cire.webp" width="700" height="700" alt=""><img class="bouquet" src="badges/fini-bouquet.webp" width="700" height="700" alt=""><div class="mon-livre">${app.cover(l)}</div></div>
+  <p class="titre">Tu as terminé « ${esc(l.title)} »</p><p class="compte">${rang(n||1)} livre de ${an}</p><button class="main" data-suite>${file.length>1?`Voir ${file.length>2?'mes '+(file.length-1)+' autres badges':'mon autre badge'}`:'Continuer'}</button><p class="credit">Badge « ${esc(b[1])} » · ${esc(b[4])}</p></div>`;
+  app.tidy(ecran);if(!ecran.open)ecran.showModal();ecran.scrollTop=0;ecran.querySelector('[data-suite]').focus({preventScroll:true});confettis()};
+const montrer=()=>{const id=file[0],r=calcul()[id],b=B[id],gagne=r.n>0;if(fete&&id==='fini'&&r.l)return bravo(r,b);ecran.className='';ecran.setAttribute('aria-label',(fete?'Nouveau badge : ':'')+b[1]);
   const livre=r.l&&gagne&&id!=='nuit'?`« ${esc(r.l.title)} »`:'';
   ecran.innerHTML=`<div class="scene${fete?' fete':''}${gagne?'':' verrou'}"><p class="soft">${fete?'Nouveau badge':gagne?'Badge gagné':'Pas encore gagné'}</p><div class="cire">${img(id)}</div><h2>${esc(b[1])}</h2><p>${esc(gagne?b[3]:b[2])}</p>${livre?`<p class="titre">${livre}</p>`:''}
   ${gagne?`<p class="soft">${r.n>1&&PLUSIEURS.includes(id)?`Gagné ${num(r.n)} fois${r.d?', la dernière '+jour(r.d):''}`:r.d?'Gagné '+jour(r.d):''}</p>`:r.p[1]>1?`<div class="bar" style="width:180px;height:8px"><i style="width:${r.p[0]/r.p[1]*100}%"></i></div><p class="soft">${num(r.p[0])} sur ${num(r.p[1])}</p>`:''}
   <button class="main" data-suite>${file.length>1?`Voir le suivant (${file.length-1})`:fete?'Continuer':'Fermer'}</button><p class="soft credit">${esc(b[4])}</p></div>`;
   app.tidy(ecran);if(!ecran.open)ecran.showModal();ecran.scrollTop=0;ecran.querySelector('[data-suite]').focus({preventScroll:true})};
 const suite=()=>{file.shift();file.length?montrer():ecran.close()};
-ecran.addEventListener('click',e=>{if(e.target.closest('[data-suite]'))suite()});
-ecran.addEventListener('close',()=>{file=[];if(fete){fete=false;app.reprise()}});
+ecran.addEventListener('click',e=>{if(e.target.closest('[data-suite]'))suite();else if(e.target.closest('[data-fleurs]'))tirer?.(e.clientX,e.clientY)});
+ecran.addEventListener('close',()=>{file=[];cancelAnimationFrame(film);film=0;if(fete){fete=false;app.reprise()}});
 
 /* ---------- on compare à ce qui a déjà été montré ; seuls les badges d'aujourd'hui ou d'hier s'annoncent (un import reste discret) ---------- */
 const mem=()=>{try{return JSON.parse(localStorage.getItem(CLE))}catch{return null}};let t=0;

@@ -14,3 +14,14 @@
 .fete .cire img{animation:sceau .62s cubic-bezier(.3,0,.2,1) both}.fete>:not(.cire){animation:monte .45s .5s ease-out both}
 @keyframes sceau{0%{transform:scale(1.9) rotate(-14deg);opacity:0}55%{transform:scale(.94) rotate(2deg);opacity:1}75%{transform:scale(1.03)}}
 @keyframes monte{0%{transform:translateY(12px);opacity:0}}
+/* la fête de fin de livre */
+#badge.joie{background:#ffd76a;overflow-x:hidden}
+.rayons{position:fixed;left:50%;top:44%;width:200vmax;height:200vmax;margin:-100vmax;background:radial-gradient(closest-side,#fff6d8 8%,#fff6d800 46%),repeating-conic-gradient(#ffd76a 0 11.25deg,#ffc247 0 22.5deg);animation:tourne 60s linear infinite}
+#badge canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.bravo{position:relative;background:none;gap:4px;color:#3a1206}.bravo h2{display:flex;font-size:min(23vw,104px,14dvh);font-weight:600;line-height:.95;letter-spacing:-.02em;margin:0}.bravo h2 span{animation:saute .7s calc(var(--i)*70ms) cubic-bezier(.3,1.6,.5,1) both}
+.bravo .mot{font-weight:600;font-size:18px}.bravo .cire{position:relative;width:min(84vw,360px,43dvh);margin:6px 0 2px;cursor:pointer}.bravo .bouquet{position:absolute;inset:0;filter:none;transform-origin:50% 82%}
+.bravo .mon-livre{position:absolute;right:-3%;bottom:0;width:29%;transform:rotate(9deg)}.bravo .mon-livre .cover{width:100%;border-radius:3px 6px 6px 3px;box-shadow:0 0 0 3px #fff,0 10px 20px #3a120659}
+.bravo .titre{font-size:23px;font-style:normal;max-width:330px}.bravo .compte{background:#fff;color:var(--rouge);font-weight:700;border-radius:20px;padding:5px 15px;margin-top:6px}.bravo .main{position:relative;z-index:3;margin-top:12px}.bravo .credit{color:#5a3a12}
+@media(prefers-reduced-motion:no-preference){.bravo .cire>img:first-child{animation:sceau .6s .25s cubic-bezier(.3,0,.2,1) both}.bravo .bouquet{animation:eclot .9s .7s cubic-bezier(.3,1.7,.45,1) both,danse 2.6s 1.7s ease-in-out infinite}.bravo .mon-livre{animation:livre .7s 1.1s cubic-bezier(.3,1.5,.5,1) both}.bravo>:is(.titre,.compte,.main,.credit,.mot){animation:monte .45s 1.2s ease-out both}}
+@keyframes tourne{to{transform:rotate(360deg)}}@keyframes saute{0%{transform:translateY(-60px) rotate(-18deg) scale(.3);opacity:0}}@keyframes eclot{0%{transform:scale(.1);opacity:0}30%{opacity:1}}@keyframes danse{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}@keyframes livre{0%{transform:translate(60px,60px) rotate(60deg) scale(.4);opacity:0}}
+@media(max-height:640px){.bravo .cire{width:34dvh}.bravo h2{font-size:12dvh}.bravo .titre{font-size:20px}.bravo{padding-block:14px}}

@@ -22,7 +22,7 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Badges
 
-`badges.js` et `badges.css` donnent 21 badges, déduits des livres finis et des jours lus. Un badge s'annonce en plein écran le jour où il est gagné, et la collection est dans le Profil. Les images du dossier `badges/` associent la cire du sceau et des tableaux du Metropolitan Museum of Art (Open Access, CC0, donc libres de droits). Le nom du tableau est écrit sous chaque badge.
+`badges.js` et `badges.css` donnent 21 badges, déduits des livres finis et des jours lus. Un badge s'annonce en plein écran le jour où il est gagné, et la collection est dans le Profil. La fin d'un livre a sa propre fête (« Bravo ! », bouquet qui sort du sceau, fleurs et confettis) : `fini-cire`, `fini-bouquet` et `fleurs` servent à l'animer. Les images du dossier `badges/` associent la cire du sceau et des tableaux du Metropolitan Museum of Art (Open Access, CC0, donc libres de droits). Le nom du tableau est écrit sous chaque badge.
 
 ## Bilan à partager
 

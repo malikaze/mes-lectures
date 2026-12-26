@@ -539,7 +539,7 @@ try{duo=club&&globalThis.Duo?.({$,esc,say,show,head,dlg,draw,num,pl,dock,starFil
 /* image de bilan à partager : bilan.js */
 try{bilan=coin&&globalThis.Bilan?.({$,esc,say,show,head,dlg,num,cap,fmt,plain,today,daysIn,sessions,finished,monthPages,loose:m=>months[m]?.loose??[],books:()=>books,srcs,genre:mainGenre,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)]},coin,club)||null}catch(e){console.error(e)}
 /* badges : badges.js */
-try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,genre:mainGenre,data:()=>({books,months,prefs}),save:()=>store.prefs(),duos:()=>duo?.finis()??[],pause:()=>clearTimeout(toastTimer),
+try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,cover,genre:mainGenre,data:()=>({books,months,prefs}),save:()=>store.prefs(),duos:()=>duo?.finis()??[],pause:()=>clearTimeout(toastTimer),
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
