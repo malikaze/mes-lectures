@@ -24,6 +24,8 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 `bilan.js` dessine sur l'appareil l'image du bilan du mois ou de l'année (1080 × 1920), en collage de papier : une lettre froissée avec les livres, quatre chiffres sur un papier déchiré, et les couvertures qui sortent d'une enveloppe. Trois fonds au choix : beige, rouge ou noir. Les boutons sont dans le Profil. Les images du dossier `bilan/` sont faites pour l'application (le texte de la page déchirée est de Proust, dans le domaine public). À l’ouverture, une courte animation (enveloppe fermée, sceau, rabat, lettre, livres) joue les mêmes éléments un par un ; elle se passe d’un toucher et ne se lance pas si le téléphone demande moins de mouvement.
 
+La story du bilan enchaîne l’enveloppe, une page par livre, puis « Mes livres » : les couvertures avec les étoiles (douze au plus, les mieux notés). Deux images se partagent, l’enveloppe et cette dernière page.
+
 `resumes.json` contient nos propres résumés des livres les plus lus, montrés dans « Voir livre par livre » du bilan (clé : titre sans accents|nom de l’auteur). Pour les autres, `bilan.js` cherche au catalogue de la BnF une notice du même titre et du même tome, puis garde le résumé sur l’appareil (`mes-lectures-resumes`).
 
 ## Étagères et ordre des blocs
