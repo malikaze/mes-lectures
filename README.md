@@ -28,4 +28,4 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Couleurs
 
-Rouge cire `#5E0A12` (logo, titres, boutons), beige `#F0E4D8` (accueil, jours lus), rose clair `#F9DFE5` (petits boutons, bulles). Pages blanches, texte noir. Dans le CSS : `--rouge`, `--beige`, `--tint`.
+Rouge cire `#5E0A12` (logo, titres, boutons), beige `#F0E4D8` (accueil), rose clair `#F9DFE5` (petits boutons, bulles). Pages blanches, texte noir. Dans le CSS : `--rouge`, `--beige`, `--tint`.
