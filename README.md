@@ -14,7 +14,11 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Fichiers
 
-`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql` puis `base/messages.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. `logo.webp` et `sceau.webp` sont le logo et le sceau de The Reading Society. Les titres et les noms de livres sont en EB Garamond, le reste en Figtree : deux polices sous licence OFL (voir `fonts/`).
+`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql`, `base/messages.sql` puis `base/duo.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. `logo.webp` et `sceau.webp` sont le logo et le sceau de The Reading Society. Les titres et les noms de livres sont en EB Garamond, le reste en Figtree : deux polices sous licence OFL (voir `fonts/`).
+
+## Lecture à deux
+
+`duo.js` et `duo.css` relient deux lecteurs sur un livre. Chacun laisse à sa page un mot, un chat, un emoji ou un selfie. La réaction reste fermée pour l'autre jusqu'à cette page, comparée en proportion quand les éditions n'ont pas le même nombre de pages. C'est la base (`base/duo.sql`) qui garde le contenu fermé, pas l'application. Les douze chats sont dessinés dans `duo.js`.
 
 ## Bilan à partager
 
