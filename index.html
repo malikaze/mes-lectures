@@ -101,14 +101,14 @@ html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}.haut-
 @media(max-width:374px){.day{height:74px}.cover.mini{width:22px}.seg [data-status]{font-size:12.5px!important;padding:0 2px!important}.steps{gap:6px}.steps button{padding:0 10px}.steps input{padding:8px 6px}.mini-goal{gap:8px;padding:10px 12px;white-space:normal}.mini-goal .quiet{padding:0 10px}.pile{width:88px}}
 @media(min-width:720px){dialog{margin:auto;border-radius:26px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="lecteurs.css"><link rel="stylesheet" href="etageres.css"><link rel="stylesheet" href="duo.css"></head><body>
+</style><link rel="stylesheet" href="lecteurs.css"><link rel="stylesheet" href="etageres.css"><link rel="stylesheet" href="duo.css"><link rel="stylesheet" href="badges.css"></head><body>
 <main id="app"><header class="top" id="top"><h1 id="title"><img class="logo" src="logo.webp" width="95" height="48" alt="The Reading Society"></h1><button id="settings" aria-label="Paramètres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><button id="mails" data-c="messages" aria-label="Messages" hidden></button></header>
 <div id="note" class="note" hidden></div><div id="view"><p class="soft">Ouverture de ta bibliothèque…</p></div>
 <div id="searchview" hidden>
 <form class="search" id="sform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Titre, auteur…" aria-label="Chercher un livre"></form>
 <div id="hits"></div></div></main>
 <nav id="nav" aria-label="Rubriques"></nav><dialog id="dlg"></dialog><div id="toast" hidden role="status"><span class="grow"></span><button id="undo">Annuler</button></div>
-<script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script><script src="bilan.js"></script><script src="duo.js"></script>
+<script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script><script src="bilan.js"></script><script src="duo.js"></script><script src="badges.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -153,8 +153,8 @@ const miss=i=>{if(navigator.onLine)failed.add(i.getAttribute('src'));const[u,...
 
 /* ---------- données : books {id: livre}, months {"2026-12": {days: {d24: [séances]}}}, prefs ---------- */
 let coin=null,bilan=null,books={},months={},prefs={daily:20,yearly:12,unit:'p'},tab='read',yr=today().slice(0,4),hint=false,libTab='reading',libQ='',month=today().slice(0,7),picked=today(),ready=false,writable=false;
-const KEY='mes-lectures-v1';let club=null,duo=null;
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({books,months,prefs}));club?.changed();duo?.changed();return true}catch{say('Pas enregistré : la mémoire de l’application est pleine. Retire des photos de couverture.');return false}};
+const KEY='mes-lectures-v1';let club=null,duo=null,badges=null;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({books,months,prefs}));club?.changed();duo?.changed();badges?.changed();return true}catch{say('Pas enregistré : la mémoire de l’application est pleine. Retire des photos de couverture.');return false}};
 const store={book:persist,month:persist,prefs:persist};
 const note=t=>{$('#note').textContent=t;$('#note').hidden=!t};
 const locked=()=>{if(writable)return false;say('Ta bibliothèque se charge encore. Réessaie dans un instant.');return true};
@@ -172,7 +172,7 @@ const clean=d=>{if(!d||typeof d!=='object'||!d.books||typeof d.books!=='object')
   for(const[id,b]of Object.entries(d.books)){if(!/^[\w-]{1,60}$/.test(id)||!b?.title)continue;const pages=n(b.pages,20000)||300;B[id]={id,title:s(b.title,160),author:s(b.author,100),pages,guess:!!b.guess,lang:s(b.lang,30),genre:s(b.genre,60),self:!!b.self,page:n(b.page,pages),rating:halves(b.rating),notes:s(b.notes,5000),added:day(b.added)??today(),status:Object.hasOwn(STATUS,b.status)?b.status:'todo',start:day(b.start),end:day(b.end)??mon(b.end),at:n(b.at,9e15)};
     if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(b.img??''))B[id].img=b.img;const dos=globalThis.Tranches?.clean(b.dos);if(dos)B[id].dos=dos;if(/^(o\d+|i[\dX,]+)$/.test(b.cov??''))B[id].cov=b.cov;if(b.before)B[id].before=true;const w=b.when;if(b.imp)B[id].imp=1;if(w?.m==='month'&&mon(w.k))B[id].when={m:'month',k:w.k,...(w.imp?{imp:1}:{}),...(day(w.d)?{d:w.d}:{}),...(day(w.s)?{s:w.s}:{})};else if(w?.m==='days'&&Array.isArray(w.days)){const l=w.days.filter(day).slice(0,3000);if(l.length)B[id].when={m:'days',days:l}}}
   for(const[m,v]of Object.entries(d.months??{})){if(!/^\d{4}-\d\d$/.test(m))continue;const days={};for(const[k,l]of Object.entries(v?.days??{}))if(/^d\d\d$/.test(k)&&Array.isArray(l))days[k]=l.filter(x=>x&&(+x.n>0||x.u)).map(x=>({...(x.e?{e:1}:{}),...(x.u?{u:1}:{}),b:s(x.b,60),t:s(x.t,160),n:n(x.n,20000),from:n(x.from,20000),to:n(x.to,20000),h:/^\d\d:\d\d$/.test(x.h??'')?x.h:''}));M[m]={days};if(Array.isArray(v?.loose))M[m].loose=v.loose.filter(x=>x&&+x.n>0).map(x=>({b:s(x.b,60),t:s(x.t,160),n:n(x.n,20000)}))}
-  return{books:B,months:M,prefs:{daily:n(d.prefs?.daily,5000)||20,yearly:n(d.prefs?.yearly,5000)||12,unit:d.prefs?.unit==='%'?'%':'p',...globalThis.Etageres?.clean(d.prefs)}}};
+  return{books:B,months:M,prefs:{daily:n(d.prefs?.daily,5000)||20,yearly:n(d.prefs?.yearly,5000)||12,unit:d.prefs?.unit==='%'?'%':'p',...globalThis.Etageres?.clean(d.prefs),...globalThis.Badges?.clean(d.prefs)}}};
 const restore=text=>{let d;try{d=clean(JSON.parse(text))}catch{say('Cette sauvegarde n’est pas lisible.');return}
   const old=structuredClone({books,months,prefs});books={...books,...d.books};for(const m in d.months)months[m]={days:{...months[m]?.days,...d.months[m].days},loose:[...(months[m]?.loose??[]).filter(x=>!d.books[x.b]),...(d.months[m].loose??[])]};prefs=d.prefs;
   const undo=()=>{({books,months,prefs}=old);persist()};if(!persist()){undo();return}dlg.close();draw();findCovers();say(pl(Object.keys(d.books).length,'livre récupéré','livres récupérés'),undo)};
@@ -271,7 +271,7 @@ stats(){const t=today(),y=month.slice(0,4),n=daysIn(month),first=(dateOf(month+'
   const yn=t.slice(0,4),done=finished(yn).sort((a,b)=>b.end.localeCompare(a.end)),goal=prefs.yearly,met=done.length>=goal;
   const tm=t.slice(0,7),mix=genreMix();
   const ms=Array.from({length:12},(_,i)=>yr+'-'+pad(i+1)),fy=finished(yr);
-  return blocs('stats',{passee:`<button class="main" id="past" style="width:100%;margin-bottom:14px;min-height:50px;border-radius:25px">Ajouter une lecture passée</button>`,but:`<section class="panel mini-goal"><div class="pile" role="img" aria-label="Un chat ${done.length?'couché sur une pile de '+pl(done.length,'livre'):'qui attend son premier livre'}">${chatLivres(done.length,met)}</div><div><p class="soft">${met?'Objectif atteint':'Mon objectif'}</p><p><span class="fig">${num(done.length)}</span> sur ${num(goal)} ${goal<2?'livre':'livres'}</p></div><button class="quiet" id="aim">Modifier</button></section>`,calendrier:`<section class="panel"><p>Meilleure série de ${y}</p><p><span class="fig">${run.length}</span> ${run.length<2?'jour':'jours'} de suite</p>${now>1&&run.length===now&&y===t.slice(0,4)?'<p class="soft">C’est ta série en cours, continue !</p>':''}
+  return blocs('stats',{passee:`<button class="main" id="past" style="width:100%;margin-bottom:14px;min-height:50px;border-radius:25px">Ajouter une lecture passée</button>`,but:`<section class="panel mini-goal"><div class="pile" role="img" aria-label="Un chat ${done.length?'couché sur une pile de '+pl(done.length,'livre'):'qui attend son premier livre'}">${chatLivres(done.length,met)}</div><div><p class="soft">${met?'Objectif atteint':'Mon objectif'}</p><p><span class="fig">${num(done.length)}</span> sur ${num(goal)} ${goal<2?'livre':'livres'}</p></div><button class="quiet" id="aim">Modifier</button></section>`,badges:badges?.panneau()??'',calendrier:`<section class="panel"><p>Meilleure série de ${y}</p><p><span class="fig">${run.length}</span> ${run.length<2?'jour':'jours'} de suite</p>${now>1&&run.length===now&&y===t.slice(0,4)?'<p class="soft">C’est ta série en cours, continue !</p>':''}
   <div class="row" style="justify-content:space-between;margin:14px 0"><button class="quiet" data-month="-1" aria-label="Mois précédent">‹</button><div style="text-align:center"><button class="pickmonth" id="roll" aria-label="${cap(fmt(month+'-01',{month:'long',year:'numeric'}))}, choisir un autre mois">${cap(fmt(month+'-01',{month:'long',year:'numeric'}))}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${month!==tm?'<button class="link" id="now" style="display:block;margin:0 auto;min-height:32px;text-decoration:underline;font-size:14.5px">Revenir à ce mois-ci</button>':''}</div><button class="quiet" data-month="1" aria-label="Mois suivant" ${month>=tm?'disabled style="opacity:.35"':''}>›</button></div>
   <div class="cal">${['L','M','M','J','V','S','D'].map(d=>`<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${Array.from({length:n},(_,i)=>{const k=month+'-'+pad(i+1),v=pagesOn(k),rd=readOn(k);return`<button class="day${rd?' read':''}${best.has(k)?' best':''}${k===t?' now':''}" data-day="${k}" ${k>t?'disabled':''} aria-label="${fmt(k,{day:'numeric',month:'long'})}, ${rd?v?pl(v,'page'):'lu':'pas de lecture'}"><span>${i+1}</span><span class="minis">${rd?minis(k):''}</span><em>${v?num(v)+' p.':''}</em></button>`}).join('')}</div>
   ${bilan?.button(month,'Partager mon bilan '+(/^[ao]/.test(fmt(month+'-01',{month:'long'}))?'d’':'de ')+fmt(month+'-01',{month:'long'}))??''}</section>`,genres:mix,annee:`<section class="panel"><div class="row" style="justify-content:space-between"><div><p>Livres terminés en ${yr}</p><p class="fig">${fy.length}</p></div><div class="row" style="gap:6px"><button class="quiet" data-year="-1" aria-label="Année précédente">‹</button><button class="quiet" data-year="1" aria-label="Année suivante" ${yr>=t.slice(0,4)?'disabled style="opacity:.35"':''}>›</button></div></div>
@@ -283,7 +283,7 @@ const draw=()=>{if(!ready||coin?.busy)return;const f=document.activeElement,keep
   $('#searchview').hidden=tab!=='find';$('#view').hidden=tab==='find';
   const sc=$('.stories')?.scrollLeft;
   if(tab==='find')drawHits();else $('#view').innerHTML=tab==='other'?club.person():tab==='read'?views.read():tab==='stats'?(club?.profile()??'')+views.stats():views[tab]();
-  tidy($('#view'));coin?.mount(tab);if(sc&&$('.stories'))$('.stories').scrollLeft=sc;
+  tidy($('#view'));badges?.changed();coin?.mount(tab);if(sc&&$('.stories'))$('.stories').scrollLeft=sc;
   for(const[i,v]of typed){const e=document.getElementById(i);if(e)e.value=v}
   if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}};
 /* Suivi s'ouvre toujours sur le mois et l'année en cours */
@@ -538,9 +538,12 @@ try{duo=club&&globalThis.Duo?.({$,esc,say,show,head,dlg,draw,num,pl,dock,starFil
   hero:b=>`<div class="hero" ${tintOf(b)}">${book3d(b)}<span><b>${esc(short(b.title))}</b><small>${esc(b.author)}</small></span></div>`,ajoute:t=>say(t,toast.hidden?null:last)},club)||null}catch(e){console.error(e)}
 /* image de bilan à partager : bilan.js */
 try{bilan=coin&&globalThis.Bilan?.({$,esc,say,show,head,dlg,num,cap,fmt,plain,today,daysIn,sessions,finished,monthPages,loose:m=>months[m]?.loose??[],books:()=>books,srcs,genre:mainGenre,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)]},coin,club)||null}catch(e){console.error(e)}
+/* badges : badges.js */
+try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,genre:mainGenre,data:()=>({books,months,prefs}),save:()=>store.prefs(),duos:()=>duo?.finis()??[],pause:()=>clearTimeout(toastTimer),
+  reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261226151347';let looked=0;
+const V='20261226152219';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);

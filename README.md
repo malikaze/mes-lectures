@@ -20,6 +20,10 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 `duo.js` et `duo.css` relient deux lecteurs sur un livre. Chacun laisse à sa page un mot, un chat, un emoji ou un selfie. La réaction reste fermée pour l'autre jusqu'à cette page, comparée en proportion quand les éditions n'ont pas le même nombre de pages. C'est la base (`base/duo.sql`) qui garde le contenu fermé, pas l'application. Les douze chats sont dessinés dans `duo.js`.
 
+## Badges
+
+`badges.js` et `badges.css` donnent 21 badges, déduits des livres finis et des jours lus. Un badge s'annonce en plein écran le jour où il est gagné, et la collection est dans le Profil. Les images du dossier `badges/` associent la cire du sceau et des tableaux du Metropolitan Museum of Art (Open Access, CC0, donc libres de droits). Le nom du tableau est écrit sous chaque badge.
+
 ## Bilan à partager
 
 `bilan.js` dessine sur l'appareil l'image du bilan du mois ou de l'année (1080 × 1920), en collage de papier : une lettre froissée avec les livres, quatre chiffres sur un papier déchiré, et les couvertures qui sortent d'une enveloppe. Trois fonds au choix : beige, rouge ou noir. Les boutons sont dans le Profil. Les images du dossier `bilan/` sont faites pour l'application (le texte de la page déchirée est de Proust, dans le domaine public). À l’ouverture, une courte animation (enveloppe fermée, sceau, rabat, lettre, livres) joue les mêmes éléments un par un ; elle se passe d’un toucher et ne se lance pas si le téléphone demande moins de mouvement.

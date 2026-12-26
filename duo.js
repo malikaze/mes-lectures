@@ -159,6 +159,6 @@ ecran.addEventListener('keydown',e=>{if(e.target.id!=='d-note')return;const k={A
 const cale=()=>{const v=visualViewport;for(const x of[ecran,revue])if(x.open){x.style.height=v.height+'px';x.style.top=v.offsetTop+'px'}};
 globalThis.visualViewport?.addEventListener('resize',cale);globalThis.visualViewport?.addEventListener('scroll',cale);
 setInterval(()=>{if(E&&!document.hidden)suivre()},8000);setInterval(()=>{if(!E&&!document.hidden)suivre()},30000);
-return{card,pair,fiche,loose,changed,refresh:suivre,reset:()=>{l=[];M={};pret=false;try{localStorage.removeItem(CLE)}catch{}if(ecran.open)ecran.close()},
+return{card,pair,fiche,loose,changed,finis:()=>l.filter(d=>d.accepte&&d.il_a_fini).map(livre).filter(b=>b?.status==='done').map(b=>b.id),refresh:suivre,reset:()=>{l=[];M={};pret=false;try{localStorage.removeItem(CLE)}catch{}if(ecran.open)ecran.close()},
   donnees:async()=>{const r=[];for(const d of await rpc('mes_duos'))r.push({titre:d.titre,avec:d.prenom,page:d.page,pages:d.pages,note:d.ma_note,reactions:d.accepte?(await rpc('duo_lire',{cible:d.id,regarder:false})).filter(x=>x.a_moi):[]});return r}};
 };
