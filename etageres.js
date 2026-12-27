@@ -3,7 +3,7 @@ globalThis.Etageres=app=>{
 const{$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain}=app,p=()=>app.prefs(),IMG='etageres/';
 const STYLE={
   fantasy:{n:'Fantasy',s:'Bois foncé, esprit médiéval',anneau:1,lent:1,haut:1.08,clair:1,deco:['dragon','vase','couronne','cristal','potions','lanterne','bougies'],poudre:'#ffd98a'},
-  romance:{n:'Romance',s:'Bois clair et roses',haut:.86,rangs:3,deco:['bouquet','cloche','chat','bougies','couronne'],poudre:'#f6b7c6'},
+  romance:{n:'Romance',s:'Vieille librairie, bois clair',lent:1,haut:.66,deco:['lampe','globe','bougies','chat','plante'],poudre:'#ffd9a0'},
   noir:{n:'Noir',s:'Très simple',haut:.13,clair:1,deco:['plante','chat','lampe','bougies'],poudre:'#ffffff'},
   blanc:{n:'Blanc',s:'Très simple',haut:.13,deco:['plante','bouquet','chat','globe'],poudre:'#ffffff'},
   classique:{n:'Classique',s:'Acajou et laiton',haut:.92,clair:1,deco:['globe','lampe','sablier','plante','bougies'],poudre:'#ffd9a0'},
@@ -34,7 +34,9 @@ const auto=(B,by='auteur')=>{const l=Object.values(B),t=b=>plain(b.title),out=[]
     [...g].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).forEach(([,v])=>{v.sort((a,b)=>t(a).localeCompare(t(b),'fr',{numeric:true}));if(v.length===3&&i%2)v.forEach(b=>out.push({k:b.id+'|c'}));else v.forEach((b,j)=>out.push({k:b.id+'|'+(v.length<3&&(i+j)%3===0||v.length>3&&j===0?'f':'t')}));i++})}
   const D=STYLE[style()].deco.slice(0,Math.max(3,Math.min(5,Math.ceil(l.length/6)))),o=out.map(x=>x.k);D.forEach((d,i)=>o.splice(Math.min(o.length,2+i*Math.max(3,Math.round((o.length+D.length)/D.length))),0,'*'+d));
   const R=[[]];for(const k of o){const r=R.at(-1);if(r.length&&groups([...r,parse(k)],B).w>WIDE)R.push([parse(k)]);else r.push(parse(k))}return R};
-const load=()=>{const B=books(),s=me().r?.[coll];if(!s)return fit(auto(B),B);const seen=new Set(),R=s.filter(Array.isArray).map(r=>r.map(parse).filter(i=>{const id=i.d??i.id;if(seen.has(id)||!(i.d?Object.hasOwn(DECO,i.d):Object.hasOwn(B,i.id)))return false;return seen.add(id)}));
+/* l'étagère Romance n'a plus de roses : les anciens objets posés laissent leur place, une seule fois ; ils restent dans Déco */
+const sansRoses=()=>{const m=me();if(style()!=='romance'||m.lib)return;m.lib=1;for(const k in m.r??{}){const R=m.r[k];if(!Array.isArray(R))continue;const la=new Set(R.flat());m.r[k]=R.map(r=>Array.isArray(r)?r.map(x=>{const n={'*bouquet':'*lampe','*cloche':'*globe'}[x];return!n?x:la.has(n)?null:n}).filter(Boolean):r)}app.save()};
+const load=()=>{sansRoses();const B=books(),s=me().r?.[coll];if(!s)return fit(auto(B),B);const seen=new Set(),R=s.filter(Array.isArray).map(r=>r.map(parse).filter(i=>{const id=i.d??i.id;if(seen.has(id)||!(i.d?Object.hasOwn(DECO,i.d):Object.hasOwn(B,i.id)))return false;return seen.add(id)}));
   const more=Object.keys(B).filter(id=>!seen.has(id)).map(id=>({k:id+'|t',id,p:'t'}));if(more.length){let r=R.findLastIndex(r=>r.length);if(r<0)r=0;(R[r]??=[]).push(...more)}return fit(R,B)};
 const keep=()=>{(me().r??={})[coll]=rows.map(r=>r.map(i=>i.k));while(me().r[coll].length>1&&!me().r[coll].at(-1).length)me().r[coll].pop();app.save()};
 
