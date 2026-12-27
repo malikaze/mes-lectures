@@ -2,30 +2,30 @@
    Seuls restent gardés les badges récents déjà montrés sur cet appareil (CLE : id -> dates) et les lectures à deux finies (prefs.duos). Images : dossier badges/. */
 globalThis.Badges=app=>{
 const{$,esc,pl,num,fmt,today,shift,head,show}=app,CLE='mes-lectures-badges';
-const FAMILLES={livres:'Mes livres finis',mois:'Mes grands mois',rythme:'Mon rythme',gouts:'Mes goûts'};
+const FAMILLES={livres:tx('Mes livres finis'),mois:tx('Mes grands mois'),rythme:tx('Mon rythme'),gouts:tx('Mes goûts')};
 /* [famille, nom, comment l'obtenir, phrase quand on le gagne, tableau] */
 const B={
-fini:['livres','Point final','Termine un livre.','Tu as terminé un livre.','Renoir, Bouquet de chrysanthèmes, 1881'],
-livres5:['livres','La pile monte','Termine 5 livres.','Tu as terminé 5 livres.','Corot, Une femme lisant, 1869-1870'],
-livres10:['livres','La tête haute','Termine 10 livres.','Tu as terminé 10 livres.','Bronzino, Portrait d’un jeune homme, vers 1530'],
-livres25:['livres','Puits de science','Termine 25 livres.','Tu as terminé 25 livres.','Le Greco, Saint Jérôme, vers 1610'],
-livres50:['livres','Triomphe','Termine 50 livres.','Tu as terminé 50 livres.','Lo Scheggia, Le Triomphe de la Renommée, vers 1449'],
-mois3:['mois','Jamais deux sans trois','Termine 3 livres dans le même mois.','Tu as terminé 3 livres ce mois-ci.','Goya, Manuel Osorio, 1787-1788'],
-mois5:['mois','Raz-de-marée','Termine 5 livres dans le même mois.','Tu as terminé 5 livres ce mois-ci.','Hokusai, La Grande Vague, vers 1830-1832'],
-mois10:['mois','Mois en or','Termine 10 livres dans le même mois.','Tu as terminé 10 livres ce mois-ci.','Regnault, Salomé, 1870'],
-objectif:['mois','Mission accomplie','Atteins ton objectif de l’année.','Tu as atteint ton objectif de l’année.','Crivelli, Saint Georges, 1472'],
-jours7:['rythme','Sept sur sept','Lis 7 jours de suite.','Tu as lu 7 jours de suite.','Villers, Charlotte du Val d’Ognes, 1801'],
-jours30:['rythme','Rien ne m’arrête','Lis 30 jours de suite.','Tu as lu 30 jours de suite.','Bastien-Lepage, Jeanne d’Arc, 1879'],
-pages100:['rythme','Encore un chapitre','Lis 100 pages en un jour.','Tu as lu 100 pages en un jour.','Van der Neer, La Lectrice, XVIIe siècle'],
-nuit:['rythme','À la bougie','Note ta lecture entre minuit et 4 h.','Tu lisais encore après minuit.','La Tour, La Madeleine pénitente, vers 1640'],
-traite:['rythme','D’une traite','Commence et termine un livre le même jour.','Tu as dévoré un livre en un jour.','Cot, La Tempête, 1880'],
-pave:['gouts','J’ai survécu au pavé','Termine un livre de 600 pages ou plus.','Tu as terminé un livre de 600 pages ou plus.','Claesz, Nature morte au crâne, 1628'],
-coeur:['gouts','Coup de cœur','Donne 5 étoiles à un livre.','Tu as donné 5 étoiles à un livre.','Fragonard, Le Billet doux, vers 1770'],
-romance:['gouts','Cœur d’artichaut','Termine 3 romances.','Tu as terminé 3 romances.','Cot, Le Printemps, 1873'],
-fantasy:['gouts','Autre monde','Termine 3 livres de fantasy.','Tu as terminé 3 livres de fantasy.','La Licorne se repose dans un jardin, 1495-1505'],
-thriller:['gouts','Sang-froid','Termine 3 thrillers, policiers ou livres d’horreur.','Tu as terminé 3 livres qui font frissonner.','Cranach, Judith, vers 1530'],
-curieux:['gouts','Esprit curieux','Termine des livres de 5 genres différents.','Tu as lu 5 genres différents.','Collier, Vanité, 1662'],
-duo:['gouts','Sous la même lune','Termine une lecture à deux.','Vous avez fini le livre tous les deux.','Friedrich, Deux hommes contemplant la lune, vers 1825-1830']};
+fini:['livres',tx('Point final'),tx('Termine un livre.'),tx('Tu as terminé un livre.'),tx('Renoir, Bouquet de chrysanthèmes, 1881')],
+livres5:['livres',tx('La pile monte'),tx('Termine 5 livres.'),tx('Tu as terminé 5 livres.'),tx('Corot, Une femme lisant, 1869-1870')],
+livres10:['livres',tx('La tête haute'),tx('Termine 10 livres.'),tx('Tu as terminé 10 livres.'),tx('Bronzino, Portrait d’un jeune homme, vers 1530')],
+livres25:['livres',tx('Puits de science'),tx('Termine 25 livres.'),tx('Tu as terminé 25 livres.'),tx('Le Greco, Saint Jérôme, vers 1610')],
+livres50:['livres',tx('Triomphe'),tx('Termine 50 livres.'),tx('Tu as terminé 50 livres.'),tx('Lo Scheggia, Le Triomphe de la Renommée, vers 1449')],
+mois3:['mois',tx('Jamais deux sans trois'),tx('Termine 3 livres dans le même mois.'),tx('Tu as terminé 3 livres ce mois-ci.'),tx('Goya, Manuel Osorio, 1787-1788')],
+mois5:['mois',tx('Raz-de-marée'),tx('Termine 5 livres dans le même mois.'),tx('Tu as terminé 5 livres ce mois-ci.'),tx('Hokusai, La Grande Vague, vers 1830-1832')],
+mois10:['mois',tx('Mois en or'),tx('Termine 10 livres dans le même mois.'),tx('Tu as terminé 10 livres ce mois-ci.'),tx('Regnault, Salomé, 1870')],
+objectif:['mois',tx('Mission accomplie'),tx('Atteins ton objectif de l’année.'),tx('Tu as atteint ton objectif de l’année.'),tx('Crivelli, Saint Georges, 1472')],
+jours7:['rythme',tx('Sept sur sept'),tx('Lis 7 jours de suite.'),tx('Tu as lu 7 jours de suite.'),tx('Villers, Charlotte du Val d’Ognes, 1801')],
+jours30:['rythme',tx('Rien ne m’arrête'),tx('Lis 30 jours de suite.'),tx('Tu as lu 30 jours de suite.'),tx('Bastien-Lepage, Jeanne d’Arc, 1879')],
+pages100:['rythme',tx('Encore un chapitre'),tx('Lis 100 pages en un jour.'),tx('Tu as lu 100 pages en un jour.'),tx('Van der Neer, La Lectrice, XVIIe siècle')],
+nuit:['rythme',tx('À la bougie'),tx('Note ta lecture entre minuit et 4 h.'),tx('Tu lisais encore après minuit.'),tx('La Tour, La Madeleine pénitente, vers 1640')],
+traite:['rythme',tx('D’une traite'),tx('Commence et termine un livre le même jour.'),tx('Tu as dévoré un livre en un jour.'),tx('Cot, La Tempête, 1880')],
+pave:['gouts',tx('J’ai survécu au pavé'),tx('Termine un livre de 600 pages ou plus.'),tx('Tu as terminé un livre de 600 pages ou plus.'),tx('Claesz, Nature morte au crâne, 1628')],
+coeur:['gouts',tx('Coup de cœur'),tx('Donne 5 étoiles à un livre.'),tx('Tu as donné 5 étoiles à un livre.'),tx('Fragonard, Le Billet doux, vers 1770')],
+romance:['gouts',tx('Cœur d’artichaut'),tx('Termine 3 romances.'),tx('Tu as terminé 3 romances.'),tx('Cot, Le Printemps, 1873')],
+fantasy:['gouts',tx('Autre monde'),tx('Termine 3 livres de fantasy.'),tx('Tu as terminé 3 livres de fantasy.'),tx('La Licorne se repose dans un jardin, 1495-1505')],
+thriller:['gouts',tx('Sang-froid'),tx('Termine 3 thrillers, policiers ou livres d’horreur.'),tx('Tu as terminé 3 livres qui font frissonner.'),tx('Cranach, Judith, vers 1530')],
+curieux:['gouts',tx('Esprit curieux'),tx('Termine des livres de 5 genres différents.'),tx('Tu as lu 5 genres différents.'),tx('Collier, Vanité, 1662')],
+duo:['gouts',tx('Sous la même lune'),tx('Termine une lecture à deux.'),tx('Vous avez fini le livre tous les deux.'),tx('Friedrich, Deux hommes contemplant la lune, vers 1825-1830')]};
 const IDS=Object.keys(B),PLUSIEURS=['fini','mois3','mois5','mois10','objectif','jours7','jours30','pages100','nuit','traite','pave','coeur','duo'];
 
 /* ---------- ce qui est gagné : id -> {n: combien de fois, r: dates d'hier et d'aujourd'hui, d: dernière date, l: livre, p: [où j'en suis, sur combien]} ---------- */
@@ -52,17 +52,17 @@ const calcul=()=>{const{books,months,prefs}=app.data(),R={},met=(id,dates,p,l)=>
 
 /* ---------- images ---------- */
 const img=(id,c='')=>`<img src="badges/${id}.webp" class="${c}" width="600" height="600" alt="" decoding="async" loading="lazy">`;
-const jour=d=>!d?'':d.length===7?'en '+fmt(d+'-01',{month:'long',year:'numeric'}):'le '+fmt(d,{day:'numeric',month:'long',year:'numeric'});
-const case_=(id,r)=>`<button data-badge="${id}" class="badge${r.n?'':' verrou'}" aria-label="${esc(B[id][1])}, ${r.n?'gagné':'pas encore gagné, '+num(r.p[0])+' sur '+num(r.p[1])}"><span>${img(id)}${r.n>1&&PLUSIEURS.includes(id)?`<em>×${num(r.n)}</em>`:''}</span><b>${esc(B[id][1])}</b>${r.n||r.p[1]<2?'':`<small>${num(r.p[0])} sur ${num(r.p[1])}</small>`}</button>`;
+const jour=d=>!d?'':d.length===7?tx`en ${fmt(d+'-01',{month:'long',year:'numeric'})}`:tx`le ${fmt(d,{day:'numeric',month:'long',year:'numeric'})}`;
+const case_=(id,r)=>`<button data-badge="${id}" class="badge${r.n?'':' verrou'}" aria-label="${esc(B[id][1])}, ${r.n?tx('gagné'):tx`pas encore gagné, ${num(r.p[0])} sur ${num(r.p[1])}`}"><span>${img(id)}${r.n>1&&PLUSIEURS.includes(id)?`<em>×${num(r.n)}</em>`:''}</span><b>${esc(B[id][1])}</b>${r.n||r.p[1]<2?'':`<small>${tx`${num(r.p[0])} sur ${num(r.p[1])}`}</small>`}</button>`;
 const panneau=()=>{const R=calcul(),l=IDS.filter(i=>R[i].n).sort((a,b)=>(R[b].d??'').localeCompare(R[a].d??'')),suivants=IDS.filter(i=>!R[i].n).sort((a,b)=>R[b].p[0]/R[b].p[1]-R[a].p[0]/R[a].p[1]);
-  return`<section class="panel" id="mes-badges"><div class="row" style="justify-content:space-between"><h2>Mes badges</h2><span class="soft">${l.length} sur ${IDS.length}</span></div><div class="badges">${[...l,...suivants].slice(0,3).map(i=>case_(i,R[i])).join('')}</div><button class="quiet" id="tous-badges" style="width:100%;margin-top:14px">Voir tous mes badges</button></section>`};
-const ouvrir=()=>{const R=calcul();delete app.dlg.dataset.id;show(head('Mes badges')+Object.entries(FAMILLES).map(([f,t])=>`<section><h3>${t}</h3><div class="badges">${IDS.filter(i=>B[i][0]===f).map(i=>case_(i,R[i])).join('')}</div></section>`).join(''))};
+  return`<section class="panel" id="mes-badges"><div class="row" style="justify-content:space-between"><h2>${tx`Mes badges`}</h2><span class="soft">${tx`${l.length} sur ${IDS.length}`}</span></div><div class="badges">${[...l,...suivants].slice(0,3).map(i=>case_(i,R[i])).join('')}</div><button class="quiet" id="tous-badges" style="width:100%;margin-top:14px">${tx`Voir tous mes badges`}</button></section>`};
+const ouvrir=()=>{const R=calcul();delete app.dlg.dataset.id;show(head(tx('Mes badges'))+Object.entries(FAMILLES).map(([f,t])=>`<section><h3>${t}</h3><div class="badges">${IDS.filter(i=>B[i][0]===f).map(i=>case_(i,R[i])).join('')}</div></section>`).join(''))};
 
 /* ---------- un badge en grand : quand on le gagne, ou quand on le touche ---------- */
 const ecran=document.createElement('dialog');ecran.id='badge';document.body.append(ecran);let file=[],fete=false;
 /* la fin d'un livre : une vraie fête, avec le livre à l'honneur, des fleurs du tableau et des confettis */
-const MOTS=['Et un de plus dans ta pile !','Encore une histoire dans la poche !','Savoure, tu l’as fini !','Ça mérite bien un bouquet !','Quelle belle aventure !','Une page se tourne, une autre t’attend.'];
-const rang=n=>num(n)+(n<2?'er':'e');
+const MOTS=[tx('Et un de plus dans ta pile !'),tx('Encore une histoire dans la poche !'),tx('Savoure, tu l’as fini !'),tx('Ça mérite bien un bouquet !'),tx('Quelle belle aventure !'),tx('Une page se tourne, une autre t’attend.')];
+const rang=n=>num(n)+tx.rang(n);
 const COUL=['#5e0a12','#e4572e','#f6b62d','#2f8f6b','#3f7fc4','#f29aa9','#fffaf0'],fleurs=new Image();let film=0,tirer=null;
 const confettis=()=>{const c=ecran.querySelector('canvas');if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches)return;cancelAnimationFrame(film);fleurs.src='badges/fleurs.webp';
   const W=innerWidth,H=innerHeight,k=Math.min(2,devicePixelRatio||1),g=c.getContext('2d'),l=[],al=(a,b)=>a+Math.random()*(b-a);c.width=W*k;c.height=H*k;
@@ -74,16 +74,16 @@ const confettis=()=>{const c=ecran.querySelector('canvas');if(!c||matchMedia('(p
       g.save();g.translate(p.x,p.y);g.rotate(p.a);if(p.f){if(fleurs.complete&&fleurs.naturalWidth){const z=30*p.s;g.drawImage(fleurs,p.i*120,0,120,120,-z/2,-z/2,z,z)}}else{g.scale(1,Math.cos(p.t));g.fillStyle=COUL[p.i%7];p.i%3?g.fillRect(-4*p.s,-7*p.s,8*p.s,14*p.s):(g.beginPath(),g.arc(0,0,5*p.s,0,6.3),g.fill())}g.restore()}
     film=ecran.open&&(l.length||age<6)?requestAnimationFrame(pas):0;if(!film)avant=0};film=requestAnimationFrame(pas)};
 const bravo=(r,b)=>{const l=r.l,an=today().slice(0,4),n=Object.values(app.data().books).filter(x=>x.status==='done'&&x.end?.startsWith(an)).length;
-  ecran.className='joie';ecran.setAttribute('aria-label','Bravo, livre terminé');
-  ecran.innerHTML=`<div class="rayons"></div><canvas aria-hidden="true"></canvas><div class="scene bravo"><h2 aria-label="Bravo !">${[...'Bravo\u00a0!'].map((c,i)=>`<span style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</h2><p class="mot">${esc(MOTS[(r.n-1)%MOTS.length])}</p>
+  ecran.className='joie';ecran.setAttribute('aria-label',tx('Bravo, livre terminé'));
+  ecran.innerHTML=`<div class="rayons"></div><canvas aria-hidden="true"></canvas><div class="scene bravo"><h2 aria-label="${tx`Bravo !`}">${[...tx('Bravo !').replace(' ','\u00a0')].map((c,i)=>`<span style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</h2><p class="mot">${esc(MOTS[(r.n-1)%MOTS.length])}</p>
   <div class="cire" data-fleurs><img src="badges/fini-cire.webp" width="700" height="700" alt=""><img class="bouquet" src="badges/fini-bouquet.webp" width="700" height="700" alt=""><div class="mon-livre">${app.cover(l)}</div></div>
-  <p class="titre">Tu as terminé « ${esc(l.title)} »</p><p class="compte">${rang(n||1)} livre de ${an}</p><button class="main" data-suite>${file.length>1?`Voir ${file.length>2?'mes '+(file.length-1)+' autres badges':'mon autre badge'}`:'Continuer'}</button><p class="credit">Badge « ${esc(b[1])} » · ${esc(b[4])}</p></div>`;
+  <p class="titre">${tx`Tu as terminé « ${esc(l.title)} »`}</p><p class="compte">${tx`${rang(n||1)} livre de ${an}`}</p><button class="main" data-suite>${file.length>1?tx`Voir ${file.length>2?tx`mes ${file.length-1} autres badges`:tx('mon autre badge')}`:tx('Continuer')}</button><p class="credit">${tx`Badge « ${esc(b[1])} » · ${esc(b[4])}`}</p></div>`;
   app.tidy(ecran);if(!ecran.open)ecran.showModal();ecran.scrollTop=0;ecran.querySelector('[data-suite]').focus({preventScroll:true});confettis()};
-const montrer=()=>{const id=file[0],r=calcul()[id],b=B[id],gagne=r.n>0;if(fete&&id==='fini'&&r.l)return bravo(r,b);ecran.className='';ecran.setAttribute('aria-label',(fete?'Nouveau badge : ':'')+b[1]);
-  const livre=r.l&&gagne&&id!=='nuit'?`« ${esc(r.l.title)} »`:'';
-  ecran.innerHTML=`<div class="scene${fete?' fete':''}${gagne?'':' verrou'}"><p class="soft">${fete?'Nouveau badge':gagne?'Badge gagné':'Pas encore gagné'}</p><div class="cire">${img(id)}</div><h2>${esc(b[1])}</h2><p>${esc(gagne?b[3]:b[2])}</p>${livre?`<p class="titre">${livre}</p>`:''}
-  ${gagne?`<p class="soft">${r.n>1&&PLUSIEURS.includes(id)?`Gagné ${num(r.n)} fois${r.d?', la dernière '+jour(r.d):''}`:r.d?'Gagné '+jour(r.d):''}</p>`:r.p[1]>1?`<div class="bar" style="width:180px;height:8px"><i style="width:${r.p[0]/r.p[1]*100}%"></i></div><p class="soft">${num(r.p[0])} sur ${num(r.p[1])}</p>`:''}
-  <button class="main" data-suite>${file.length>1?`Voir le suivant (${file.length-1})`:fete?'Continuer':'Fermer'}</button><p class="soft credit">${esc(b[4])}</p></div>`;
+const montrer=()=>{const id=file[0],r=calcul()[id],b=B[id],gagne=r.n>0;if(fete&&id==='fini'&&r.l)return bravo(r,b);ecran.className='';ecran.setAttribute('aria-label',(fete?tx('Nouveau badge : '):'')+b[1]);
+  const livre=r.l&&gagne&&id!=='nuit'?tx`« ${esc(r.l.title)} »`:'';
+  ecran.innerHTML=`<div class="scene${fete?' fete':''}${gagne?'':' verrou'}"><p class="soft">${fete?tx('Nouveau badge'):gagne?tx('Badge gagné'):tx('Pas encore gagné')}</p><div class="cire">${img(id)}</div><h2>${esc(b[1])}</h2><p>${esc(gagne?b[3]:b[2])}</p>${livre?`<p class="titre">${livre}</p>`:''}
+  ${gagne?`<p class="soft">${r.n>1&&PLUSIEURS.includes(id)?tx`Gagné ${num(r.n)} fois${r.d?tx`, la dernière ${jour(r.d)}`:''}`:r.d?tx`Gagné ${jour(r.d)}`:''}</p>`:r.p[1]>1?`<div class="bar" style="width:180px;height:8px"><i style="width:${r.p[0]/r.p[1]*100}%"></i></div><p class="soft">${tx`${num(r.p[0])} sur ${num(r.p[1])}`}</p>`:''}
+  <button class="main" data-suite>${file.length>1?tx`Voir le suivant (${file.length-1})`:fete?tx('Continuer'):tx('Fermer')}</button><p class="soft credit">${esc(b[4])}</p></div>`;
   app.tidy(ecran);if(!ecran.open)ecran.showModal();ecran.scrollTop=0;ecran.querySelector('[data-suite]').focus({preventScroll:true})};
 const suite=()=>{file.shift();file.length?montrer():ecran.close()};
 ecran.addEventListener('click',e=>{if(e.target.closest('[data-suite]'))suite();else if(e.target.closest('[data-fleurs]'))tirer?.(e.clientX,e.clientY)});
