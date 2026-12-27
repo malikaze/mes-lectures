@@ -65,6 +65,12 @@ button.spine{background:linear-gradient(90deg,#0000002e,#ffffff24 18%,#0000 45%,
 .pickdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.pickdays button{padding:0;border-radius:11px;font-size:14px;font-weight:500;background:var(--card);color:var(--soft);line-height:1.1}.pickdays [aria-pressed=true]{background:var(--rouge);color:#fff;font-weight:700}
 .x{min-height:36px;width:36px;padding:0;color:var(--soft);font-weight:400;font-size:19px}
 .log{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+/* volets du profil : une ligne sur toute la largeur, puis un fond beige clair jusqu'en bas */
+.onglets{display:flex;margin:6px -16px 0;padding:0 16px;position:sticky;top:env(safe-area-inset-top);z-index:3;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg),inset 0 -1px var(--line);clip-path:inset(0 -100vmax)}
+.onglets button{flex:1;min-height:52px;border-radius:0;color:var(--soft);font-size:17px;border-bottom:3px solid transparent}.onglets [aria-selected=true]{color:var(--rouge);border-color:var(--rouge);font-weight:700}.onglets button:focus-visible{outline-offset:-4px;border-radius:8px}
+.volet{--fond:#f8f1ea;margin:0 -16px;padding:18px 16px calc(124px + env(safe-area-inset-bottom));min-height:100dvh;background:var(--fond);box-shadow:0 0 0 100vmax var(--fond);clip-path:inset(0 -100vmax)}.volet .panel{background:var(--bg);border-color:#ecdfd2}.volet .soft{color:#625c58}
+body:has(.volet){padding-bottom:0}main:has(.volet){padding-bottom:0}
+.review{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:start}.review .cover{width:84px}.review .rate{display:inline-block;font-size:22px;line-height:1.3;letter-spacing:1px;margin-top:4px}.review-texte{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}.review-texte.court{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.plus{display:block;padding:0;color:var(--rouge);font-size:15px;border-radius:6px;text-align:left}.quand{margin-top:6px}
 /* navigation */
 /* une bulle qui flotte au-dessus de la page, claire ou foncée selon l'étagère */
 nav{--verre:#ffffff9e;--trait:#2a2a2d;--choix:#f9dfe5e6;--actif:#5e0a12;--bord:#ffffffd9;position:fixed;z-index:5;left:0;right:0;bottom:max(14px,calc(env(safe-area-inset-bottom) - 8px));margin:auto;width:min(calc(100% - 44px),400px);height:62px;padding:5px;display:flex;border-radius:31px;background:var(--verre);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);box-shadow:inset 0 0 0 1px var(--bord),0 0 0 .5px #0000001f,0 8px 28px #0000002e}
@@ -277,18 +283,25 @@ stats(){const t=today(),y=month.slice(0,4),n=daysIn(month),first=(dateOf(month+'
   ${bilan?.button(month,'Partager mon bilan '+(/^[ao]/.test(fmt(month+'-01',{month:'long'}))?'d’':'de ')+fmt(month+'-01',{month:'long'}))??''}</section>`,genres:mix,annee:`<section class="panel"><div class="row" style="justify-content:space-between"><div><p>Livres terminés en ${yr}</p><p class="fig">${fy.length}</p></div><div class="row" style="gap:6px"><button class="quiet" data-year="-1" aria-label="Année précédente">‹</button><button class="quiet" data-year="1" aria-label="Année suivante" ${yr>=t.slice(0,4)?'disabled style="opacity:.35"':''}>›</button></div></div>
   <div style="margin-top:12px">${ms.map(m=>{const l=finished(m).sort((a,b)=>a.end.localeCompare(b.end)),pg=monthPages(m);return`<button class="mrow" data-to-month="${m}" ${m>tm?'disabled style="opacity:.45"':''} aria-label="${fmt(m+'-01',{month:'long'})}, ${pl(l.length,'livre')}, ${pl(pg,'page')}"><span>${cap(fmt(m+'-01',{month:'short'}))}</span><span class="mbar">${l.length?`<span><em>${l.length}</em>${l.slice(-6).map(b=>cover(b).replace('class="cover','class="mini cover')).join('')}</span>`:''}</span><span>${pg?num(pg)+' p.':''}</span></button>`}).join('')}</div>
   <p class="soft" style="margin-top:12px">${pl(ms.reduce((a,m)=>a+monthPages(m),0),'page')} en ${yr}. ${of('done').filter(b=>!b.end).length?`<button class="link" id="undated" style="text-decoration:underline">${pl(of('done').filter(b=>!b.end).length,'livre lu','livres lus')} sans date</button>`:''}</p>${bilan?.button(yr,'Partager mon bilan '+yr)??''}</section>`})}};
+/* profil : l'en-tête en haut, puis deux volets. Une review est un livre commencé, lu ou abandonné qui a des étoiles ou un commentaire. */
+let volet='stats';const depliees=new Set(),reviews=()=>all().filter(b=>b.status!=='todo'&&(b.rating||b.notes?.trim())).sort((a,b)=>(b.end??'').localeCompare(a.end??'')||b.at-a.at);
+const review=b=>{const t=(b.notes??'').trim(),long=t.length>240||t.split('\n').length>6,tout=depliees.has(b.id);return`<article class="panel review"><button class="link" data-open="${b.id}" aria-label="${esc(b.title)}, ouvrir la fiche">${cover(b)}</button><div><p class="t">${esc(b.title)}</p><p class="soft">${esc(b.author)}</p>
+  ${b.rating?`<b class="rate" role="img" aria-label="${num(b.rating)} sur 5" style="--p:${b.rating*20}%">★★★★★</b>`:''}${t?`<p class="review-texte${long&&!tout?' court':''}">${esc(t)}</p>${long?`<button class="plus" data-suite="${b.id}" aria-expanded="${tout}">${tout?'Réduire':'Lire la suite'}</button>`:''}`:`<button class="plus" data-avis="${b.id}">Ajouter un commentaire</button>`}
+  <p class="soft quand">${b.status==='done'?b.end?'Lu '+(b.end.length===7?'en '+fmt(b.end+'-01',{month:'long',year:'numeric'}):'le '+fmt(b.end,{day:'numeric',month:'long',year:'numeric'})):'Lu':STATUS[b.status]}</p></div></article>`};
+const lesReviews=()=>{const l=reviews();return l.length?`${club?.logged?'<p class="soft" style="margin-bottom:12px">Visible par toi seulement.</p>':''}${l.map(review).join('')}`:`<div class="empty"><h2 style="margin:0 0 6px">Pas encore de review</h2><p class="soft">Ouvre un livre que tu as lu, donne-lui des étoiles et écris ce que tu en as pensé.</p><button class="main" data-lib="done">Voir mes livres lus</button></div>`};
+const volets=()=>`<div class="onglets" role="tablist" aria-label="Mon profil">${[['stats','Statistiques'],['reviews','Reviews']].map(([k,n])=>`<button role="tab" id="volet-${k}" data-volet="${k}" aria-controls="volet" aria-selected="${k===volet}">${n}</button>`).join('')}</div><section class="volet" id="volet" role="tabpanel" aria-labelledby="volet-${volet}">${volet==='reviews'?lesReviews():(club?.partage??'')+views.stats()}</section>`;
 const draw=()=>{if(!ready||coin?.busy)return;const f=document.activeElement,keep=f?.id&&$('#view').contains(f)?[f.id,f.value,f.selectionStart]:null,typed=[...document.querySelectorAll('#view [data-to] input')].filter(i=>i.value&&i.id!==keep?.[0]).map(i=>[i.id,i.value]);
   if($('#title').dataset.t!==tab){$('#title').dataset.t=tab;$('#title').innerHTML={read:'<img class="logo" src="logo.webp" width="95" height="48" alt="The Reading Society">',find:'Trouver un livre',lib:'Ma bibliothèque',stats:'Mon profil',other:''}[tab]}$('#top').hidden=tab==='other'||tab==='stats'&&!!club;if($('#mails').hidden=!(tab==='read'&&club?.logged),!$('#mails').hidden)club.paint();
   $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-go="${k}" aria-label="${v}" ${k===(tab==='other'?'read':tab)?'aria-current="page"':''}>${svg(k)}</button>`).join('');
   $('#searchview').hidden=tab!=='find';$('#view').hidden=tab==='find';
   const sc=$('.stories')?.scrollLeft;
-  if(tab==='find')drawHits();else $('#view').innerHTML=tab==='other'?club.person():tab==='read'?views.read():tab==='stats'?(club?.profile()??'')+views.stats():views[tab]();
+  if(tab==='find')drawHits();else $('#view').innerHTML=tab==='other'?club.person():tab==='read'?views.read():tab==='stats'?(club?.profile()??'')+volets():views[tab]();
   tidy($('#view'));badges?.changed();coin?.mount(tab);if(sc&&$('.stories'))$('.stories').scrollLeft=sc;
   for(const[i,v]of typed){const e=document.getElementById(i);if(e)e.value=v}
   if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}};
 /* Suivi s'ouvre toujours sur le mois et l'année en cours */
 const nowMonth=()=>{picked=today();month=picked.slice(0,7);yr=picked.slice(0,4)},toMonth=m=>{month=m;picked=m===today().slice(0,7)?today():m+'-01'};
-const go=(t,type=true)=>{if(t==='lib'&&tab!=='lib')coin?.enter();if(t!=='find')hint=false;if(t==='stats')nowMonth();tab=t;history.replaceState(null,'','#'+HASH[t]);draw();scrollTo(0,0);if(t==='find'&&type)$('#q').focus()};
+const go=(t,type=true)=>{if(t==='lib'&&tab!=='lib')coin?.enter();if(t!=='find')hint=false;if(t==='stats'){nowMonth();volet='stats'}tab=t;history.replaceState(null,'','#'+HASH[t]);draw();scrollTo(0,0);if(t==='find'&&type)$('#q').focus()};
 
 /* ---------- recherche : le catalogue intégré répond tout de suite, puis Open Library et la BnF en direct ---------- */
 let catalog=[],web=null,state='',ctl=null,timer;
@@ -500,7 +513,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=i=>
   if(f.id==='wform')saveWhen();
   if(f.id==='lform'){const b=books[v('l-book')],n=Math.min(20000,Math.max(0,Math.round(+v('l-n'))||0));if(!b)return;dlg.close();if(n&&b.status==='reading'&&$('#l-move').checked)readTo(b.id,b.page+n,picked);else change(()=>{const m=months[picked.slice(0,7)]??={days:{}};(m.days['d'+picked.slice(8)]??=[]).push({b:b.id,t:b.title,n,from:0,to:0,h:'',...(n?{}:{u:1})})},n?pl(n,'page ajoutée','pages ajoutées'):'Jour de lecture ajouté')}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=dlg.dataset.id;
-  if(d.go)go(d.go,!b.closest('nav'));else if(d.open)openBook(d.open);else if('close'in d)dlg.close();
+  if(d.go)go(d.go,!b.closest('nav'));else if(d.open)openBook(d.open);
+  else if(d.volet){volet=d.volet;draw();$('#volet-'+volet).focus({preventScroll:true});const y=$('#volet').getBoundingClientRect().top+scrollY-$('.onglets').offsetHeight;if(scrollY>y)scrollTo(0,y)}
+  else if(d.suite){if(!depliees.delete(d.suite))depliees.add(d.suite);draw()}
+  else if(d.avis){openBook(d.avis);$('#f-notes').focus()}
+ else if('close'in d)dlg.close();
   else if(d.unit){prefs.unit=d.unit;if(writable)store.prefs();draw()}
   else if(d.plus){const k=books[d.plus],n=+d.n;readTo(k.id,prefs.unit==='%'?Math.max(k.page+1,k.pages*(pct(k)+n)/100):k.page+n)}
   else if(d.lib){libTab=d.lib;coin?.pick(d.lib);libQ='';if(tab==='lib')draw();else go('lib')}
@@ -543,7 +560,7 @@ try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261227141500';let looked=0;
+const V='20261227143000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);

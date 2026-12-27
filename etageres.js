@@ -112,7 +112,7 @@ document.addEventListener('touchmove',e=>{const q=e.touches[0];if(range?.el){if(
 document.addEventListener('touchend',()=>{calm();letGo()});document.addEventListener('touchcancel',()=>{calm();letGo()});
 document.addEventListener('mousedown',e=>{if(!range||e.target.closest('button'))return;const l=e.target.closest('.ligne');if(l){e.preventDefault();grab(l,e.clientY)}});document.addEventListener('mousemove',e=>{if(range?.el)slide(e.clientY)});document.addEventListener('mouseup',letGo);
 document.addEventListener('click',e=>{if(!range)return;if(e.target.closest('#nav')){done();return}if(e.target.id==='range-ok')return done();const b=e.target.closest('[data-bas]');if(b){const k=b.parentNode.dataset.b,i=range.l.indexOf(k),j=i+ +b.dataset.bas;if(j>=0&&j<range.l.length){[range.l[i],range.l[j]]=[range.l[j],range.l[i]];lay()}}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ranger-page]');if(b){dlg.close();const pg=b.dataset.rangerPage;if(app.tab()!==pg)app.go(pg);sortMode(pg)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ranger-page]');if(b){dlg.close();const pg=b.dataset.rangerPage;if(app.tab()!==pg||pg==='stats')app.go(pg);sortMode(pg)}});
 
 /* la porte est chargée d'avance pour s'ouvrir sans attendre */
 let ready='';const ahead=()=>{const k=style();if(ready===k)return;ready=k;for(const n of['cadre','battants','haut','rang1'])new Image().src=IMG+k+'-'+n+'.webp'};
