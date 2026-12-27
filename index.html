@@ -268,7 +268,7 @@ read(){const rday=readingDay(),n=pagesOn(rday),list=of('reading').sort((a,b)=>b.
 lib(){if(coin?.on)return coin.lib();const q=plain(libQ),list=of(libTab).filter(b=>!q||plain(b.title+' '+b.author+' '+b.genre).includes(q)).sort((a,b)=>(b.end??'').localeCompare(a.end??'')||b.at-a.at);
   const by=s=>of(s).sort((a,b)=>(b.end??'').localeCompare(a.end??'')||b.at-a.at),rd=by('reading');
   return`${coin?.choice()??''}<button class="hero${rd.length>1?' two':''}" data-lib="reading" aria-pressed="${libTab==='reading'}" ${rd[0]?tintOf(rd[0]):'style="--c:#cfcfd6'}">${rd.slice(0,2).reverse().map(b=>book3d(b,b===rd[0]?'':'back')).join('')}<span><b>En cours</b><small>${pl(rd.length,'livre')}</small></span></button>
-  <div class="tiles">${['todo','done','stopped'].map(s=>`<button data-lib="${s}" aria-pressed="${s===libTab}">${fan(by(s))}${{todo:'À lire',done:'Lus',stopped:'Abandonnés'}[s]}<small>${pl(of(s).length,'livre')}</small></button>`).join('')}</div><h2 style="margin-bottom:0">${{reading:'En cours',todo:'À lire',done:'Lus',stopped:'Abandonnés'}[libTab]}</h2>
+  <div class="tiles">${['todo','done','stopped'].map(s=>`<button data-lib="${s}" aria-pressed="${s===libTab}">${fan(by(s))}${{todo:'À lire',done:'Lus',stopped:'Abandonnés'}[s]}<small>${pl(of(s).length,'livre')}</small></button>`).join('')}</div><h2 style="margin-bottom:0">${{reading:'En cours',todo:'À lire',done:'Lus',stopped:'Abandonnés'}[libTab]}</h2>${club?.cle(libTab)??''}
   ${of(libTab).length>8||libQ?`<input id="libq" type="search" placeholder="Filtrer par titre, auteur ou genre" aria-label="Filtrer" value="${esc(libQ)}" style="margin-top:14px">`:''}
   ${list.length?`<div class="grid">${list.map(b=>`<button data-open="${b.id}" aria-label="${esc(b.title)}">${cover(b)}<span>${b.status==='done'?(b.rating?`<b class="rate" role="img" aria-label="${num(b.rating)} sur 5" style="--p:${b.rating*20}%">★★★★★</b>`:b.end?cap(fmt(b.end.slice(0,7)+'-01',{month:'short',year:'numeric'})):'Quand ?'):b.status==='todo'?num(b.pages)+' pages':pct(b)+' %'}</span></button>`).join('')}</div>`:libQ?'<p class="soft" style="padding:24px 0">Aucun livre ne correspond.</p>':empty({reading:'Aucun livre en cours',todo:'Aucun livre à lire',done:'Aucun livre lu',stopped:'Aucun livre arrêté'}[libTab],{done:'Ajoute aussi ceux que tu as lus avant.'}[libTab]??'Trouve-le dans la recherche.')}<button class="quiet" id="import" style="width:100%;margin-top:26px">Importer mes livres d’une autre application</button>`},
 stats(){const t=today(),y=month.slice(0,4),n=daysIn(month),first=(dateOf(month+'-01').getDay()+6)%7,run=bestRun(y),best=new Set(run.length>1?run:[]),now=streak();
@@ -546,10 +546,13 @@ let shownDay=today();document.addEventListener('visibilitychange',()=>{if(!docum
 tab=(navigator.standalone&&tabOf('#'+(sessionStorage.getItem('rubrique')??'')))||tabOf(location.hash)||'read';
 /* profil, comptes et stories : lecteurs.js. S'il manque, la bibliothèque marche quand même. */
 let wasAt=['read',0];
-try{coin=globalThis.Etageres?.({$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain,openBook,all,of,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)],go:t=>go(t),srcs,genre:mainGenre,book:id=>books[id],dos:(id,v)=>change(()=>{const b=books[id]={...books[id],at:Date.now()};if(v)b.dos=v;else delete b.dos}),prefs:()=>prefs,save:()=>store.prefs(),tab:()=>tab})??null}catch(e){console.error(e)}
+try{coin=globalThis.Etageres?.({$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain,openBook,all,of,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)],go:t=>go(t),srcs,genre:mainGenre,book:id=>books[id],dos:(id,v)=>change(()=>{const b=books[id]={...books[id],at:Date.now()};if(v)b.dos=v;else delete b.dos}),prefs:()=>prefs,save:()=>store.prefs(),tab:()=>tab,cadenas:k=>club?.cadenas(k)??''})??null}catch(e){console.error(e)}
 try{club=globalThis.Lecteurs?.({$,esc,say,show,head,dlg,draw,cover,cap,fmt,num,pl,kitty,plain,go,restore,data:()=>({books,months,prefs}),genre:mainGenre,mix:mixBar,
   recent:()=>[...of('reading'),...of('done'),...of('todo'),...of('stopped')].sort((a,b)=>(b.status==='reading')-(a.status==='reading')||b.at-a.at).slice(0,80),
   summary:()=>{const y=today().slice(0,4),l=finished(y).sort((a,b)=>b.end.localeCompare(a.end));return{y:+y,t:l.length,g:genreCount().l,l:l.slice(0,60).map(b=>[b.title,b.author,covOf(b)])}},
+  /* listes publiques : la base accepte 20 000 octets par personne, donc les livres les plus récents d'abord, à parts égales entre les listes */
+  listes:(noms,suivi)=>{const taille=x=>new TextEncoder().encode(JSON.stringify(x)).length+24,o={},file=noms.map(k=>{const l=of(k).sort((a,b)=>(b.end??'').localeCompare(a.end??'')||b.at-a.at);o[k]={n:l.length,l:[]};return[k,l]});let place=17500-taille(suivi)-24*(suivi.l?.length??0);
+    for(let i=0;file.some(([,l])=>i<l.length);i++)for(const[k,l]of file){if(i>=l.length)continue;const b=[l[i].title,l[i].author,covOf(l[i])];if((place-=taille(b))<0)return o;o[k].l.push(b)}return o},
   visit:()=>{if(tab!=='other')wasAt=[tab,scrollY];tab='other';draw();scrollTo(0,0)},back:()=>{go(wasAt[0]);scrollTo(0,wasAt[1])},
   file:(o,n)=>giveFile(o,n),get duo(){return duo}})??null}catch(e){console.error(e)}
 /* lecture à deux : duo.js */
@@ -562,7 +565,7 @@ try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261227160000';let looked=0;
+const V='20261227170000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);

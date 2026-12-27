@@ -16,6 +16,10 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 `index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql`, `base/messages.sql`, `base/duo.sql` puis `base/stories.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. `logo.webp` et `sceau.webp` sont le logo et le sceau de The Reading Society. Les titres et les noms de livres sont en EB Garamond, le reste en Figtree : deux polices sous licence OFL (voir `fonts/`).
 
+## Listes publiques ou privées
+
+Chaque liste (En cours, À lire, Lus, Abandonnés) est privée tant que la personne ne change pas « Mettre ma liste en privé » dans la Bibliothèque. Une liste publique est copiée dans `suivis_partages.contenu.listes` (titres, auteurs, couvertures, jamais les étoiles ni les commentaires) et s'affiche sur le profil vu par les autres. La remettre en privé l'efface de cette ligne. La table `bibliotheques` reste lisible par sa propriétaire seulement. La ligne est limitée à 20 000 octets : au-delà, seuls les livres les plus récents partent.
+
 ## Stories
 
 `stories.js` et `stories.css` ouvrent la photo en plein écran : on touche pour écrire, on dessine, on colle un chat, un emoji, un lieu ou un livre. Tout est posé sur l'image dans le téléphone, puis `lecteurs.js` l'envoie. Le lieu est un mot tapé par la personne, jamais une position. La lecture (cœur, réponse, vues) est dans `lecteurs.js`. Une réponse est un message privé. `base/stories.sql` garde qui a vu une story : seuls son auteur et le lecteur concerné peuvent lire la ligne.
