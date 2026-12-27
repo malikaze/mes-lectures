@@ -29,7 +29,7 @@ duo:['gouts',tx('Sous la même lune'),tx('Termine une lecture à deux.'),tx('Vou
 const IDS=Object.keys(B),PLUSIEURS=['fini','mois3','mois5','mois10','objectif','jours7','jours30','pages100','nuit','traite','pave','coeur','duo'];
 
 /* ---------- ce qui est gagné : id -> {n: combien de fois, r: dates d'hier et d'aujourd'hui, d: dernière date, l: livre, p: [où j'en suis, sur combien]} ---------- */
-const calcul=()=>{const{books,months,prefs}=app.data(),R={},met=(id,dates,p,l)=>{const d=dates.filter(Boolean).sort();R[id]={n:dates.length,r:d.filter(x=>x.length===10&&x>=shift(today(),-1)),d:d.at(-1)??null,p,l}};
+const calcul=()=>{const{books,months,prefs}=app.data(),R={},met=(id,dates,p,l)=>{const d=dates.filter(Boolean).sort();R[id]={t:d,n:dates.length,r:d.filter(x=>x.length===10&&x>=shift(today(),-1)),d:d.at(-1)??null,p,l}};
   const finis=Object.values(books).filter(b=>b.status==='done').sort((a,b)=>(a.end??'').localeCompare(b.end??'')||(a.at??0)-(b.at??0)),fins=finis.map(b=>b.end),
     palier=(id,l,n)=>met(id,l.length>=n?[l[n-1]]:[],[Math.min(l.length,n),n]),un=(id,l)=>met(id,l.map(b=>b.end),[l.length?1:0,1],l.at(-1));
   un('fini',finis);for(const n of[5,10,25,50])palier('livres'+n,fins,n);
@@ -99,5 +99,7 @@ const verifier=()=>{const{prefs,books}=app.data();
 const changed=()=>{clearTimeout(t);t=setTimeout(verifier,450)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)changed()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tous-badges')ouvrir();else if(b.dataset.badge&&Object.hasOwn(B,b.dataset.badge)){file=[b.dataset.badge];fete=false;montrer()}});
-return{panneau,changed,calcul}};
+/* les badges gagnés pendant un mois ou une année, pour le grimoire du bilan */
+const periode=k=>{const R=calcul();return IDS.filter(i=>R[i].t.some(d=>d.startsWith(k))).map(i=>({id:i,nom:B[i][1]}))};
+return{panneau,changed,calcul,periode}};
 globalThis.Badges.clean=d=>{const o={};if(d?.duos&&typeof d.duos==='object')for(const[k,v]of Object.entries(d.duos).slice(0,500))if(/^[\w-]{1,60}$/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(v))o[k]=v;return Object.keys(o).length?{duos:o}:{}};

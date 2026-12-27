@@ -36,13 +36,15 @@ Chaque liste (En cours, À lire, Lus, Abandonnés) est privée tant que la perso
 
 `badges.js` et `badges.css` donnent 21 badges, déduits des livres finis et des jours lus. Un badge s'annonce en plein écran le jour où il est gagné, et la collection est dans le Profil. La fin d'un livre a sa propre fête (« Bravo ! », bouquet qui sort du sceau, fleurs et confettis) : `fini-cire`, `fini-bouquet` et `fleurs` servent à l'animer. Les images du dossier `badges/` associent la cire du sceau et des tableaux du Metropolitan Museum of Art (Open Access, CC0, donc libres de droits). Le nom du tableau est écrit sous chaque badge.
 
-## Bilan à partager
+## Bilan à partager : le grimoire
 
-`bilan.js` dessine sur l'appareil l'image du bilan du mois ou de l'année (1080 × 1920), en collage de papier : une lettre froissée avec les livres, quatre chiffres sur un papier déchiré, et les couvertures qui sortent d'une enveloppe. Trois fonds au choix : beige, rouge ou noir. Les boutons sont dans le Profil. Les images du dossier `bilan/` sont faites pour l'application (le texte de la page déchirée est de Proust, dans le domaine public). À l’ouverture, une courte animation (enveloppe fermée, sceau, rabat, lettre, livres) joue les mêmes éléments un par un ; elle se passe d’un toucher et ne se lance pas si le téléphone demande moins de mouvement.
+`bilan.js` dessine sur l'appareil le bilan du mois ou de l'année, sous la forme d'un vieux grimoire. On touche la couverture, le sceau se décolle, le livre s'ouvre et les pages se tournent (un toucher à droite ou un glissé avance, à gauche recule, le doigt posé met en pause). Si le téléphone demande moins de mouvement, il n'y a pas d'animation. Les boutons sont dans le Profil.
 
-La story du bilan enchaîne l’enveloppe, une page par livre, puis « Mes livres » : les couvertures avec les étoiles (douze au plus, les mieux notés). Deux images se partagent, l’enveloppe et cette dernière page.
+`scene` prépare les pages dans cet ordre : ex-libris (le chat et le prénom), lectures et chiffres, livre lu le plus vite, potion des genres, meilleur mois (année) ou jours lus (mois), plus longue série (année), coup de cœur, plus gros pavé, badges gagnés pendant la période, prochaines lectures (période en cours), couvertures et étoiles. Une page sans rien à dire n'existe pas. Les pages livre par livre s'ajoutent jusqu'à 8 livres ; au-delà, elles sont dans « Voir livre par livre ». Chaque page a de l'encre (`encre`) et des objets posés un par un (`objets`). La couverture et chaque page se partagent en image de 1080 × 1920, une par une ou toutes ensemble ; les pages livre par livre ne se partagent pas.
 
-`resumes.json` contient nos propres résumés des livres les plus lus, montrés dans « Voir livre par livre » du bilan (clé : titre sans accents|nom de l’auteur). Pour les autres, `bilan.js` cherche au catalogue de la BnF une notice du même titre et du même tome, puis garde le résumé sur l’appareil (`mes-lectures-resumes`).
+Trois fonds au choix : beige, rouge ou noir. Les images `grim-…` du dossier `bilan/` (cuir, ferrures, parchemin, tampon) sont faites pour l'application. Les titres sont en Grenze Gotisch, sous licence OFL (voir `fonts/`).
+
+`resumes.json` contient nos propres résumés des livres les plus lus, montrés dans les pages livre par livre du bilan (clé : titre sans accents|nom de l’auteur). Pour les autres, `bilan.js` cherche au catalogue de la BnF une notice du même titre et du même tome, puis garde le résumé sur l’appareil (`mes-lectures-resumes`).
 
 ## Étagères et ordre des blocs
 
