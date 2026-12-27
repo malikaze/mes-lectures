@@ -133,9 +133,18 @@ const pct=b=>b.pages?Math.min(100,Math.round(b.page/b.pages*100)):0;
 const hue=b=>[...plain(b.title)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%6;
 /* Couvertures en direct depuis Open Library. b.cov : « o » + numéro de couverture, ou « i » + ISBN séparés par des virgules. b.img : photo ajoutée à la main. */
 const known=new Map(),soft=new Set(),loaded=new Set(),failed=new Set(),bookKey=(t,a)=>plain(t)+'|'+plain(a).split(' ').at(-1);
-const OL='https://covers.openlibrary.org/b/',covOf=b=>{if(b.cov)return b.cov;const k=bookKey(b.title,b.author);return known.get(k+b.lang)??known.get(k)??''};
+const OL='https://covers.openlibrary.org/b/',covOf=b=>{if(b.cov)return b.cov;const k=bookKey(b.title,b.author);return known.get(k+b.lang)??known.get(k)??(catalog.length?'':memo(b)?.c??'')};
 const srcs=b=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(b.img??'')?[b.img]:(c=>/^o\d+$/.test(c)?[OL+'id/'+c.slice(1)+'-M.jpg']:/^i[\dX,]+$/.test(c)?c.slice(1).split(',').map(i=>OL+'isbn/'+i+'-M.jpg?default=false'):[])(covOf(b)).filter(u=>!failed.has(u));
-const cover=b=>{const[u,...next]=srcs(b);return`<div class="cover c${hue(b)}" aria-hidden="true"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${u?`<img src="${u}" alt="" loading="${tab==='read'?'eager':'lazy'}" decoding="async" ${loaded.has(u)?'class="ok"':''} data-next="${next.join(' ')}">`:''}</div>`};
+/* couvertures en mémoire : l'adresse pour tous les livres (sinon il faut attendre books.json), l'image elle-même pour les lectures en cours, qui s'affichent ainsi dès le premier rendu */
+const COUV='mes-lectures-v1-couvertures',IMG64=/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/;let memos={},essais=new Set(),memoT;try{memos=JSON.parse(localStorage.getItem(COUV))??{}}catch{}
+const memo=b=>{const m=b.id&&Object.hasOwn(memos,b.id)?memos[b.id]:null;return m&&m.k===bookKey(b.title,b.author)+b.lang?m:null};
+const enDur=b=>{const m=b.img?null:memo(b);return m?.d&&IMG64.test(m.d)&&m.c===covOf(b)?m.d:null};
+const lire64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+const image64=async b=>{for(const u of srcs(b))try{const r=await(await globalThis.caches?.open('mes-lectures-images').catch(()=>null))?.match(u)??await fetch(u,{cache:'reload'});if(!r.ok)continue;const f=await r.blob();if(f.size<500||f.size>9e4)continue;const m=await createImageBitmap(f);if(m.width<20)continue;const d=await lire64(f);if(IMG64.test(d))return d}catch(e){console.warn(e)}return null};
+const retenir=async()=>{if(!catalog.length||!ready)return;const n={},now=all().filter(b=>b.status==='reading'&&!b.img).slice(0,10);for(const b of all()){const c=covOf(b);if(!c||b.img)continue;const m=memo(b);n[b.id]={k:bookKey(b.title,b.author)+b.lang,c,...m?.d&&m.c===c&&now.includes(b)?{d:m.d}:{}}}
+  const ecrire=()=>{const t=JSON.stringify(n);if(t!==JSON.stringify(memos)){memos=n;try{localStorage.setItem(COUV,t)}catch{}}};ecrire();
+  for(const b of now){const m=n[b.id];if(!m||m.d||!navigator.onLine||essais.has(b.id+m.c))continue;essais.add(b.id+m.c);const d=await image64(b);if(d){n[b.id]={...m,d};memos={...memos};ecrire()}}};
+const cover=b=>{const d=enDur(b),l=srcs(b),[u,...next]=d?[d,...l]:l;return`<div class="cover c${hue(b)}" aria-hidden="true"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${u?`<img src="${u}" alt="" loading="${tab==='read'?'eager':'lazy'}" decoding="${d||b.img?'sync':'async'}" ${d||loaded.has(u)||u.startsWith('data:')?'class="ok"':''} data-next="${next.join(' ')}">`:''}</div>`};
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.matches('.cover img'))return;if(i.naturalWidth<20)return miss(i);loaded.add(i.getAttribute('src'));i.classList.add('ok')},true);
 document.addEventListener('error',e=>{if(e.target.matches?.('.cover img'))miss(e.target)},true);
 /* couleur dominante d'une couverture, pour la tranche et le fond ; gardée d'une ouverture à l'autre */
@@ -160,7 +169,7 @@ const miss=i=>{if(navigator.onLine)failed.add(i.getAttribute('src'));const[u,...
 /* ---------- données : books {id: livre}, months {"2026-12": {days: {d24: [séances]}}}, prefs ---------- */
 let coin=null,bilan=null,books={},months={},prefs={daily:20,yearly:12,unit:'p'},tab='read',yr=today().slice(0,4),hint=false,libTab='reading',libQ='',month=today().slice(0,7),picked=today(),ready=false,writable=false;
 const KEY='mes-lectures-v1';let club=null,duo=null,badges=null;
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({books,months,prefs}));club?.changed();duo?.changed();badges?.changed();return true}catch{say('Pas enregistré : la mémoire de l’application est pleine. Retire des photos de couverture.');return false}};
+const persist=()=>{try{const t=JSON.stringify({books,months,prefs});try{localStorage.setItem(KEY,t)}catch{localStorage.removeItem(COUV);localStorage.setItem(KEY,t)}club?.changed();duo?.changed();badges?.changed();return true}catch{say('Pas enregistré : la mémoire de l’application est pleine. Retire des photos de couverture.');return false}};
 const store={book:persist,month:persist,prefs:persist};
 const note=t=>{$('#note').textContent=t;$('#note').hidden=!t};
 const locked=()=>{if(writable)return false;say('Ta bibliothèque se charge encore. Réessaie dans un instant.');return true};
@@ -298,7 +307,8 @@ const draw=()=>{if(!ready||coin?.busy)return;const f=document.activeElement,keep
   if(tab==='find')drawHits();else $('#view').innerHTML=tab==='other'?club.person():tab==='read'?views.read():tab==='stats'?(club?.profile()??'')+volets():views[tab]();
   tidy($('#view'));badges?.changed();coin?.mount(tab);if(sc&&$('.stories'))$('.stories').scrollLeft=sc;
   for(const[i,v]of typed){const e=document.getElementById(i);if(e)e.value=v}
-  if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}};
+  if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}
+  clearTimeout(memoT);memoT=setTimeout(retenir,1200)};
 /* Suivi s'ouvre toujours sur le mois et l'année en cours */
 const nowMonth=()=>{picked=today();month=picked.slice(0,7);yr=picked.slice(0,4)},toMonth=m=>{month=m;picked=m===today().slice(0,7)?today():m+'-01'};
 /* sur l'écran d'accueil de l'iPhone, changer l'adresse fait oublier l'autorisation de la caméra : la rubrique est gardée à part */
@@ -565,7 +575,7 @@ try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261227180000';let looked=0;
+const V='20261227183000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);
