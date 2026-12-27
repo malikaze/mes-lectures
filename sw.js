@@ -1,7 +1,7 @@
 /* Pages, code et données : réseau d'abord, copie locale si l'iPhone est hors ligne.
    Images et polices : la copie locale d'abord, pour qu'elles soient là dès l'ouverture, puis on vérifie en arrière-plan.
    Couvertures d'Open Library : gardées dans IMAGES (chacune passe par trois adresses et n'est gardée que 3 heures par le navigateur). index.html y fait le ménage. */
-const CACHE='mes-lectures',FILES=['./','books.json','lecteurs.js','lecteurs.css','etageres.js','tranches.js','bilan.js','duo.js','duo.css','badges.js','badges.css','titres.json','resumes.json','etageres.css','manifest.webmanifest','icon-192.png','fonts/figtree-latin-wght-normal.woff2','logo.webp','sceau.webp','fonts/cinzel-latin-700-normal.woff2','fonts/oswald-latin-600-normal.woff2','fonts/playfair-display-latin-700-normal.woff2','fonts/eb-garamond-latin-wght-normal.woff2'];
+const CACHE='mes-lectures',FILES=['./','books.json','lecteurs.js','lecteurs.css','stories.js','stories.css','etageres.js','tranches.js','bilan.js','duo.js','duo.css','badges.js','badges.css','titres.json','resumes.json','etageres.css','manifest.webmanifest','icon-192.png','fonts/figtree-latin-wght-normal.woff2','logo.webp','sceau.webp','fonts/cinzel-latin-700-normal.woff2','fonts/oswald-latin-600-normal.woff2','fonts/playfair-display-latin-700-normal.woff2','fonts/eb-garamond-latin-wght-normal.woff2'];
 const IMAGES='mes-lectures-images',FIXE=/\.(webp|png|woff2)$/;
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(clients.claim()));

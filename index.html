@@ -107,14 +107,14 @@ html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}.haut-
 @media(max-width:374px){.day{height:74px}.cover.mini{width:22px}.seg [data-status]{font-size:12.5px!important;padding:0 2px!important}.steps{gap:6px}.steps button{padding:0 10px}.steps input{padding:8px 6px}.mini-goal{gap:8px;padding:10px 12px;white-space:normal}.mini-goal .quiet{padding:0 10px}.pile{width:88px}}
 @media(min-width:720px){dialog{margin:auto;border-radius:26px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="lecteurs.css"><link rel="stylesheet" href="etageres.css"><link rel="stylesheet" href="duo.css"><link rel="stylesheet" href="badges.css"></head><body>
+</style><link rel="stylesheet" href="lecteurs.css"><link rel="stylesheet" href="stories.css"><link rel="stylesheet" href="etageres.css"><link rel="stylesheet" href="duo.css"><link rel="stylesheet" href="badges.css"></head><body>
 <main id="app"><header class="top" id="top"><h1 id="title"><img class="logo" src="logo.webp" width="95" height="48" alt="The Reading Society"></h1><button id="settings" aria-label="Paramètres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><button id="mails" data-c="messages" aria-label="Messages" hidden></button></header>
 <div id="note" class="note" hidden></div><div id="view"><p class="soft">Ouverture de ta bibliothèque…</p></div>
 <div id="searchview" hidden>
 <form class="search" id="sform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Titre, auteur…" aria-label="Chercher un livre"></form>
 <div id="hits"></div></div></main>
 <nav id="nav" aria-label="Rubriques"></nav><dialog id="dlg"></dialog><div id="toast" hidden role="status"><span class="grow"></span><button id="undo">Annuler</button></div>
-<script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script><script src="bilan.js"></script><script src="duo.js"></script><script src="badges.js"></script>
+<script src="stories.js"></script><script src="lecteurs.js"></script><script src="tranches.js"></script><script src="etageres.js"></script><script src="bilan.js"></script><script src="duo.js"></script><script src="badges.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -560,7 +560,7 @@ try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261227143000';let looked=0;
+const V='20261227150000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);

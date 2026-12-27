@@ -14,7 +14,11 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 ## Fichiers
 
-`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql`, `base/messages.sql` puis `base/duo.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. `logo.webp` et `sceau.webp` sont le logo et le sceau de The Reading Society. Les titres et les noms de livres sont en EB Garamond, le reste en Figtree : deux polices sous licence OFL (voir `fonts/`).
+`index.html` contient la bibliothèque et le suivi. `lecteurs.js` et `lecteurs.css` contiennent le profil, les comptes, les stories et les messages. Le service de comptes est Supabase : son adresse et sa clé publique sont en haut de `lecteurs.js`. Si l'adresse est vide, cette partie est cachée. `base/communaute.sql`, `base/messages.sql`, `base/duo.sql` puis `base/stories.sql` créent la base de données et ses règles d'accès. Aucune clé secrète ne doit entrer dans ce dépôt. `books.json` est le catalogue intégré. `sw.js` permet de l'ouvrir hors ligne. `logo.webp` et `sceau.webp` sont le logo et le sceau de The Reading Society. Les titres et les noms de livres sont en EB Garamond, le reste en Figtree : deux polices sous licence OFL (voir `fonts/`).
+
+## Stories
+
+`stories.js` et `stories.css` ouvrent la photo en plein écran : on touche pour écrire, on dessine, on colle un chat, un emoji, un lieu ou un livre. Tout est posé sur l'image dans le téléphone, puis `lecteurs.js` l'envoie. Le lieu est un mot tapé par la personne, jamais une position. La lecture (cœur, réponse, vues) est dans `lecteurs.js`. Une réponse est un message privé. `base/stories.sql` garde qui a vu une story : seuls son auteur et le lecteur concerné peuvent lire la ligne.
 
 ## Lecture à deux
 
