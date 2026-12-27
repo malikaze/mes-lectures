@@ -301,7 +301,9 @@ const draw=()=>{if(!ready||coin?.busy)return;const f=document.activeElement,keep
   if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus();try{e.setSelectionRange(keep[2],keep[2])}catch{}}}};
 /* Suivi s'ouvre toujours sur le mois et l'année en cours */
 const nowMonth=()=>{picked=today();month=picked.slice(0,7);yr=picked.slice(0,4)},toMonth=m=>{month=m;picked=m===today().slice(0,7)?today():m+'-01'};
-const go=(t,type=true)=>{if(t==='lib'&&tab!=='lib')coin?.enter();if(t!=='find')hint=false;if(t==='stats'){nowMonth();volet='stats'}tab=t;history.replaceState(null,'','#'+HASH[t]);draw();scrollTo(0,0);if(t==='find'&&type)$('#q').focus()};
+/* sur l'écran d'accueil de l'iPhone, changer l'adresse fait oublier l'autorisation de la caméra : la rubrique est gardée à part */
+const retiens=t=>{if(navigator.standalone)try{sessionStorage.setItem('rubrique',HASH[t])}catch{}else history.replaceState(null,'','#'+HASH[t])};
+const go=(t,type=true)=>{if(t==='lib'&&tab!=='lib')coin?.enter();if(t!=='find')hint=false;if(t==='stats'){nowMonth();volet='stats'}tab=t;retiens(t);draw();scrollTo(0,0);if(t==='find'&&type)$('#q').focus()};
 
 /* ---------- recherche : le catalogue intégré répond tout de suite, puis Open Library et la BnF en direct ---------- */
 let catalog=[],web=null,state='',ctl=null,timer;
@@ -541,7 +543,7 @@ document.addEventListener('change',async e=>{const w={'w-from':'from','w-to':'to
 document.addEventListener('input',e=>{if(e.target.id==='libq'){libQ=e.target.value;draw()}});
 addEventListener('hashchange',()=>{const t=tabOf(location.hash);if(t&&t!==tab){tab=t;draw()}});
 let shownDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shownDay!==today()){shownDay=today();nowMonth();draw()}});
-tab=tabOf(location.hash)??'read';
+tab=(navigator.standalone&&tabOf('#'+(sessionStorage.getItem('rubrique')??'')))||tabOf(location.hash)||'read';
 /* profil, comptes et stories : lecteurs.js. S'il manque, la bibliothèque marche quand même. */
 let wasAt=['read',0];
 try{coin=globalThis.Etageres?.({$,esc,say,show,head,dlg,draw,cover,tintOf,num,pl,plain,openBook,all,of,tint:b=>srcs(b).map(u=>tints[u.slice(-60)]).find(Boolean)?.split(',')[0]??BASE[hue(b)],go:t=>go(t),srcs,genre:mainGenre,book:id=>books[id],dos:(id,v)=>change(()=>{const b=books[id]={...books[id],at:Date.now()};if(v)b.dos=v;else delete b.dos}),prefs:()=>prefs,save:()=>store.prefs(),tab:()=>tab})??null}catch(e){console.error(e)}
@@ -560,7 +562,7 @@ try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261227150000';let looked=0;
+const V='20261227160000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);

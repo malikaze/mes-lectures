@@ -20,7 +20,7 @@ class Refus extends Error{constructor(s,b){super(b?.message??b?.msg??b?.error_de
 const raw=async(path,{method='GET',body,head:h={},token}={})=>{const file=body instanceof Blob,r=await fetch(CFG.url+path,{method,signal:AbortSignal.timeout(file?90000:25000),headers:{apikey:CFG.key,...(token?{Authorization:'Bearer '+token}:{}),...(file?{'Content-Type':body.type}:body!==undefined?{'Content-Type':'application/json'}:{}),...h},body:file?body:body===undefined?undefined:JSON.stringify(body)});
   if(!r.ok)throw new Refus(r.status,await r.json().catch(()=>null));return r};
 const keep=(s,profil=prof)=>{ses=s?{access_token:s.access_token,refresh_token:s.refresh_token,exp:Date.now()+(s.expires_in??3600)*1000,user:{id:s.user.id,email:s.user.email},profil}:null;put(SES,ses)};
-const quit=()=>{keep(null);app.duo?.reset();prof=null;follow=new Set();blocked=new Map();mine=[];feed=[];near=[];people=[];other=null;convs=[];paint2();loaded=false;shared=false;for(const u of urls.values())if(typeof u==='string')URL.revokeObjectURL(u);urls.clear();globalThis.caches?.delete(BOITE).catch(()=>{})};
+const quit=()=>{lache();keep(null);app.duo?.reset();prof=null;follow=new Set();blocked=new Map();mine=[];feed=[];near=[];people=[];other=null;convs=[];paint2();loaded=false;shared=false;for(const u of urls.values())if(typeof u==='string')URL.revokeObjectURL(u);urls.clear();globalThis.caches?.delete(BOITE).catch(()=>{})};
 /* un seul renouvellement à la fois : le jeton de renouvellement ne sert qu'une fois */
 let turn=null;const token=async()=>{if(!ses)throw new Refus(401);if(ses.exp-Date.now()>90000)return ses.access_token;
   turn??=(async()=>{const last=mem(SES,null);if(last?.exp-Date.now()>90000&&last.user.id===uid()){ses=last;return ses.access_token}
@@ -208,12 +208,18 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='c-photo
 /* ---------- appareil photo : l'image reste sur le téléphone tant que la story n'est pas envoyée ---------- */
 const cam=document.createElement('dialog');cam.id='cam';cam.setAttribute('aria-label','Appareil photo');document.body.append(cam);
 let stream=null,side='environment',take=0,cible=null;
-const cut=()=>{take++;stream?.getTracks().forEach(t=>t.stop());stream=null};
+/* l'iPhone redemande l'autorisation dès que la caméra est vraiment arrêtée. On la garde donc en sommeil (aucune image) tant que l'application reste ouverte ; ailleurs, on l'arrête */
+const DORT='standalone'in navigator;let cote='';
+const lache=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null},vive=()=>stream?.getVideoTracks()[0]?.readyState==='live';
+const cut=()=>{take++;if(DORT&&vive())stream.getTracks().forEach(t=>t.enabled=false);else lache()};
+/* l'autre caméra est demandée avant d'arrêter la première, pour la même raison ; certains téléphones refusent d'en ouvrir deux */
+const capte=async()=>{if(DORT&&vive()&&cote===side){stream.getTracks().forEach(t=>t.enabled=true);return stream}const q=()=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:side},width:{ideal:1920},height:{ideal:1080}}});if(!stream)return q();
+  try{return await q()}catch(e){if(e.name==='NotAllowedError')throw e;lache();return q()}};
 const camView=()=>{cam.innerHTML=`<div class="cadre"><video autoplay playsinline muted></video><div class="msg" hidden></div></div><button class="ico" data-c="cam-non" aria-label="Fermer">${svg('close')}</button><div class="bas"><label class="ico" aria-label="Choisir dans mes photos">${svg('gal')}<input type="file" accept="image/*" id="cam-photo"></label><button class="clic" data-c="declencher" aria-label="Prendre la photo" disabled></button><button class="ico" data-c="retourner" aria-label="Changer de caméra">${svg('flip')}</button></div>`};
 const film=async()=>{cut();const n=take,v=cam.querySelector('video'),m=cam.querySelector('.msg'),b=cam.querySelector('.clic');b.disabled=true;m.hidden=true;
-  try{if(!navigator.mediaDevices?.getUserMedia)throw Error('absent');const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:side},width:{ideal:1920},height:{ideal:1080}}});
-    if(n!==take||!cam.open){s.getTracks().forEach(t=>t.stop());return}stream=s;v.classList.toggle('miroir',side==='user');v.srcObject=s;await v.play();if(n===take)b.disabled=false}
-  catch(e){if(n!==take||!cam.open)return;console.warn(e);cut();m.innerHTML=`<p><b>${e.name==='NotAllowedError'?'L’appareil photo n’est pas autorisé.':'L’appareil photo ne s’ouvre pas.'}</b></p><p>Autorise-le, ou choisis une photo avec le bouton en bas à gauche.</p><button data-c="cam-encore">Réessayer</button>`;m.hidden=false}};
+  try{if(!navigator.mediaDevices?.getUserMedia)throw Error('absent');const but=side,s=await capte();
+    if(s!==stream){lache();stream=s;cote=but}if(n!==take||!cam.open){if(!cam.open)cut();return}v.classList.toggle('miroir',side==='user');v.srcObject=s;await v.play();if(n===take)b.disabled=false}
+  catch(e){if(n!==take||!cam.open)return;console.warn(e);lache();m.innerHTML=`<p><b>${e.name==='NotAllowedError'?'L’appareil photo n’est pas autorisé.':'L’appareil photo ne s’ouvre pas.'}</b></p><p>Autorise-le, ou choisis une photo avec le bouton en bas à gauche.</p><button data-c="cam-encore">Réessayer</button>`;m.hidden=false}};
 const openCam=()=>{if(dlg.open)dlg.close();if(box.open)box.close();if(cam.open)return film();camView();glide(cam,-innerWidth,()=>{if(document.querySelector('#creer[open]'))return;cam.showModal();film()})};
 /* la lecture à deux emprunte l'appareil photo, côté visage, et reçoit l'image à la place de la story */
 const selfie=f=>{if(cam.open)return;cible=f;side='user';camView();cam.showModal();film()};
