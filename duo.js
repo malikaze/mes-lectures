@@ -41,7 +41,9 @@ const de=(d,t)=>(/^[aeiouyàâéèêëîïôöùûüh]/i.test(d.prenom)?t.replac
 
 /* ---------- réseau ---------- */
 const charger=async()=>{if(!club.logged||!navigator.onLine)return;const qui=club.uid,n=await rpc('mes_duos');if(club.uid!==qui||!Array.isArray(n))return;
-  const avant=JSON.stringify([pret,l]);if(M.qui!==qui)M={qui};l=n;pret=true;garder();
+  const avant=JSON.stringify([pret,l]);if(M.qui!==qui)M={qui};l=n;pret=true;
+  /* point de départ de cet appareil, noté tout de suite : sinon la première page avancée ici n'est pas envoyée */
+  for(const d of l){const b=livre(d);if(b)(M.dit??={})[d.id]??=etat(b).join()}garder();
   if(E&&!l.some(d=>d.id===E.id&&d.accepte)){ecran.close();say('Cette lecture à deux est terminée.')}
   if(avant!==JSON.stringify([pret,l])&&!document.querySelector('#view :focus'))draw()};
 /* envoie ma page si elle a changé sur cet appareil */

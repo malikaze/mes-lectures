@@ -35,3 +35,5 @@
 #selfie .bas{flex:none;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}.rang{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.rang::-webkit-scrollbar{display:none}.rang button{flex:none;width:62px;padding:3px;border-radius:16px}.rang [aria-pressed=true]{background:#ffffff3d}#selfie .parti{background:var(--tint);color:var(--rouge);width:58px;height:58px}#selfie .parti:disabled{opacity:.4}
 @media(max-width:350px){.ferme{padding:12px;gap:10px}.ferme img{width:56px;height:57px}}
 @media(prefers-reduced-motion:reduce){.neuf .corps{animation:none}.bank button{transition:none}}
+/* l'annonce se place sous la barre : Retour et Options restent accessibles */
+#duo #toast{top:calc(62px + env(safe-area-inset-top))}
