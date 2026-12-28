@@ -23,11 +23,11 @@ L'application existe en français et en anglais. Le choix est dans « Paramètre
 
 ## Importer d'une autre application
 
-`readList`, dans `index.html`, lit un fichier CSV ou une liste écrite et range chaque livre dans Lus, En cours, À lire ou Abandonnés. Le statut vient d'abord de la colonne de statut (`COLS.status`, mots reconnus par `shelfOf`), puis des colonnes à cocher (`TICKS`), puis d'une preuve de lecture (date de fin, nombre de lectures, étoiles). S'il reste inconnu, l'application demande (`askShelf`) : elle ne devine jamais. Réimporter le même fichier corrige les livres déjà là dont le statut n'a pas été touché depuis (`stale`).
+`readList`, dans `index.html`, lit un fichier CSV ou une liste écrite et range chaque livre dans Lus, En cours, À lire ou Abandonnés. Le statut vient d'abord de la colonne de statut (`COLS.status`, mots reconnus par `shelfOf`), puis des colonnes à cocher (`TICKS`), puis d'une preuve de lecture (date de fin, nombre de lectures, étoiles). S'il reste inconnu, l'application demande (`askShelf`) : elle ne devine jamais. Les étagères et étiquettes du fichier (`LISTS`) deviennent des listes personnelles, sauf si la personne décoche la case. Réimporter le même fichier corrige les livres déjà là dont le statut n'a pas été touché depuis (`stale`).
 
 ## Listes publiques ou privées
 
-Chaque liste (En cours, À lire, Lus, Abandonnés) est privée tant que la personne ne change pas « Mettre ma liste en privé » dans la Bibliothèque. Une liste publique est copiée dans `suivis_partages.contenu.listes` (titres, auteurs, couvertures, jamais les étoiles ni les commentaires) et s'affiche sur le profil vu par les autres. La remettre en privé l'efface de cette ligne. La table `bibliotheques` reste lisible par sa propriétaire seulement. La ligne est limitée à 20 000 octets : au-delà, seuls les livres les plus récents partent.
+Chaque liste (En cours, À lire, Lus, Abandonnés) est privée tant que la personne ne change pas « Mettre ma liste en privé » dans la Bibliothèque. Une liste publique est copiée dans `suivis_partages.contenu.listes` (titres, auteurs, couvertures, jamais les étoiles ni les commentaires) et s'affiche sur le profil vu par les autres. La remettre en privé l'efface de cette ligne. Les listes personnelles suivent la même règle : leurs noms sont dans `b.listes`, et leur clé partout ailleurs est « ~Nom ». La table `bibliotheques` reste lisible par sa propriétaire seulement. La ligne est limitée à 20 000 octets : au-delà, seuls les livres les plus récents partent.
 
 ## Stories
 

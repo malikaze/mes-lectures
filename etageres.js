@@ -19,6 +19,7 @@ let coll='tous',node=null,rows=[],els=new Map(),U=1,drag=null,range=null,mute=0;
 const hexv=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),TR=globalThis.Tranches({...app,tone:b=>hexv(app.tint(b)),done:()=>{}});
 const LEFT=29,WIDE=332,FLOOR=19,ROW=168,num2=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const parse=k=>k[0]==='*'?{k,d:k.slice(1)}:{k,id:k.slice(0,-2),p:k.at(-1)};
+const noms=()=>({...COLL,...Object.fromEntries(app.miennes().map(n=>['~'+n,n]))});
 const books=()=>Object.fromEntries((coll==='tous'?app.all():app.of(coll)).map(b=>[b.id,b]));
 const size=(it,B)=>{if(it.d){const[,r,h]=DECO[it.d];return{w:h*r,h}}const b=B[it.id],n=num2(b.id),h=106+n%6*4,e=b.dos?h*b.dos.r:Math.max(17,Math.min(42,12+(b.pages||300)/21));return it.p==='f'?{w:h*.665,h}:it.p==='c'?{w:h,h:Math.max(b.dos?8:17,Math.min(34,e))}:{w:e,h}};
 /* une rangée se lit de gauche à droite ; les livres couchés qui se suivent forment une pile */
@@ -54,7 +55,7 @@ const place=(R,B)=>{const box=node.querySelector('.poses'),live=new Set();R.forE
   for(const[k,e]of els)if(!live.has(k)&&drag?.k!==k){e.remove();els.delete(k)}
   const c=node.querySelector('.rangs'),n=STYLE[style()].rangs??1;while(c.children.length>R.length)c.lastChild.remove();while(c.children.length<R.length){const i=document.createElement('i');i.style.backgroundImage=`url(${IMG}${style()}-rang${c.children.length%n+1}.webp)`;c.append(i)}
   box.style.height=c.style.height=R.length*ROW*U+'px'};
-const paint=()=>{if(!node)return;const B=books();rows=load();els.clear();const s=STYLE[style()],nb=Object.keys(B).length;node.className='etag k-'+style();node.innerHTML=`<div class="barre"><label class="quoi"><select id="sh-coll" aria-label="${tx`Livres à montrer`}">${Object.entries(COLL).map(([k,v])=>`<option value="${k}" ${k===coll?'selected':''}>${v}</option>`).join('')}</select><small>${pl(nb,'livre')}</small></label><button data-sh="style">${tx`Style`}</button><button data-sh="deco">${tx`Déco`}</button></div>${app.cadenas(coll)}
+const paint=()=>{if(!node)return;if(!Object.hasOwn(noms(),coll))coll='tous';const B=books();rows=load();els.clear();const s=STYLE[style()],nb=Object.keys(B).length;node.className='etag k-'+style();node.innerHTML=`<div class="barre"><label class="quoi"><select id="sh-coll" aria-label="${tx`Livres à montrer`}">${Object.entries(noms()).map(([k,v])=>`<option value="${app.esc(k)}" ${k===coll?'selected':''}>${app.esc(v)}</option>`).join('')}</select><small>${pl(nb,'livre')}</small></label><button data-sh="style">${tx`Style`}</button><button data-sh="deco">${tx`Déco`}</button></div>${coll[0]==='~'?`<button class="cadenas" data-liste="${app.esc(coll.slice(1))}">${tx`Modifier cette liste`}</button>`:''}${app.cadenas(coll)}
   <div class="meuble"><img class="haut" src="${IMG}${style()}-haut.webp" alt="" style="aspect-ratio:3.9/${s.haut}"><div class="corps"><div class="rangs"></div><div class="poses"></div></div></div><p class="aide">${nb?tx('Garde le doigt sur un livre pour le déplacer. Touche-le pour le tourner.'):tx('Aucun livre ici pour l’instant.')}</p>`;measure();place(rows,B)};
 const measure=()=>{U=node.querySelector('.corps').clientWidth/390||1;node.style.setProperty('--u',U+'px')};
 const refresh=()=>{const B=books();rows=load();els.forEach(e=>e.remove());els.clear();place(rows,B)};
@@ -124,9 +125,9 @@ const tableau=()=>{const avant=coll,choisi=Object.hasOwn(STYLE,me().s??''),s=cho
   let i=Math.ceil(r.length/2);while(i<r.length&&r[i-1]?.p==='c'&&r[i].p==='c')i++;r.splice(i,0,{k:'~bilan|t',id:'~bilan',p:'t'});
   const poses=[];fit(R,B).forEach((r,j)=>groups(r,B).forEach(g=>{let up=0;for(const q of g.l){poses.push({x:LEFT+g.x+(g.w-q.w)/2*(g.pile?.4:0),y:(j+1)*ROW-FLOOR-up-q.h,w:q.w,h:q.h,p:q.it.p,d:q.it.d,b:B[q.it.id],bilan:q.it.id==='~bilan'});up+=q.h}}));
   return{style:s,sombre:!!STYLE[s].clair,haut:STYLE[s].haut,rangs:STYLE[s].rangs??1,poses}}finally{coll=avant;pret=null}};
-return{tableau,outils:{TR,STYLE,DECO,size},get style(){return style()},get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(COLL,s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
+return{tableau,outils:{TR,STYLE,DECO,size},get style(){return style()},get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(noms(),s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
 };
 /* ce qui vient d'une sauvegarde est vérifié avant d'être gardé */
 globalThis.Etageres.clean=d=>{const o={},ok=/^([\w-]{1,60}\|[tfc]|\*[a-z]{1,20})$/,word=/^[a-z]{1,20}$/,s=d?.shelf,b=d?.blocs;
-  if(s&&typeof s==='object'){o.shelf={on:!!s.on,...(word.test(s.s??'')?{s:s.s}:{})};if(s.r&&typeof s.r==='object'){o.shelf.r={};for(const k of['tous','reading','todo','done','stopped'])if(Array.isArray(s.r[k]))o.shelf.r[k]=s.r[k].slice(0,3000).filter(Array.isArray).map(r=>r.filter(i=>ok.test(i)).slice(0,200))}}
+  if(s&&typeof s==='object'){o.shelf={on:!!s.on,...(word.test(s.s??'')?{s:s.s}:{})};if(s.r&&typeof s.r==='object'){o.shelf.r={};for(const k of['tous','reading','todo','done','stopped',...Object.keys(s.r).filter(k=>/^~[^<>"\\]{1,40}$/.test(k)).slice(0,60)])if(Array.isArray(s.r[k]))o.shelf.r[k]=s.r[k].slice(0,3000).filter(Array.isArray).map(r=>r.filter(i=>ok.test(i)).slice(0,200))}}
   if(b&&typeof b==='object'){o.blocs={};for(const k of['read','stats'])if(Array.isArray(b[k]))o.blocs[k]=b[k].filter(i=>word.test(i)).slice(0,20)}return o};
