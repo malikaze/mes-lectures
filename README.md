@@ -3,6 +3,7 @@
 Application de suivi de lecture : bibliothèque, profil, pages lues par jour, par mois et par année.
 
 - **Recherche en direct** dans [Open Library](https://openlibrary.org) et au [catalogue de la Bibliothèque nationale de France](https://catalogue.bnf.fr), avec un catalogue intégré de 4 827 livres.
+- **Recherche de lecteurs** dans la même barre, par prénom ou pseudo, avec un compte. « @ » devant : des lecteurs seulement. « Trouver », sur l'accueil, ouvre une barre rien que pour eux.
 - **Couvertures en direct** depuis Open Library.
 - **Lectures privées** : tout reste sur l'appareil. Avec un compte, une copie part aussi en ligne, lisible par son propriétaire seulement. La sauvegarde se fait dans « Paramètres ».
 
