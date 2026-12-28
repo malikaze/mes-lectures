@@ -21,6 +21,10 @@ Application de suivi de lecture : bibliothèque, profil, pages lues par jour, pa
 
 L'application existe en français et en anglais. Le choix est dans « Paramètres › Langue » ; au premier lancement, elle suit la langue du téléphone, et une bibliothèque déjà là reste en français. Les textes sont écrits en français dans le code et passent par `tx` (`tx('Fermer')`, ``tx`${n} pages sur ${m}` ``). `langues/en.js` donne la version anglaise de chacun ; un texte oublié s'affiche en français et son nom est ajouté à `tx.manque`. Tout nouveau texte doit donc passer par `tx` et avoir sa ligne dans chaque fichier de `langues/`. `langues/resumes-en.json` traduit `resumes.json` ; pour les autres livres, le résumé anglais vient d'Open Library. Pour ajouter une langue, suivre la note en haut de `langue.js`. Les genres, régions et listes restent enregistrés en français : seul l'affichage est traduit. Ce que les lecteurs écrivent n'est jamais traduit.
 
+## Importer d'une autre application
+
+`readList`, dans `index.html`, lit un fichier CSV ou une liste écrite et range chaque livre dans Lus, En cours, À lire ou Abandonnés. Le statut vient d'abord de la colonne de statut (`COLS.status`, mots reconnus par `shelfOf`), puis des colonnes à cocher (`TICKS`), puis d'une preuve de lecture (date de fin, nombre de lectures, étoiles). S'il reste inconnu, l'application demande (`askShelf`) : elle ne devine jamais. Réimporter le même fichier corrige les livres déjà là dont le statut n'a pas été touché depuis (`stale`).
+
 ## Listes publiques ou privées
 
 Chaque liste (En cours, À lire, Lus, Abandonnés) est privée tant que la personne ne change pas « Mettre ma liste en privé » dans la Bibliothèque. Une liste publique est copiée dans `suivis_partages.contenu.listes` (titres, auteurs, couvertures, jamais les étoiles ni les commentaires) et s'affiche sur le profil vu par les autres. La remettre en privé l'efface de cette ligne. La table `bibliotheques` reste lisible par sa propriétaire seulement. La ligne est limitée à 20 000 octets : au-delà, seuls les livres les plus récents partent.
