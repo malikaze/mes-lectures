@@ -125,7 +125,8 @@ const TABS={read:tx('Accueil'),find:tx('Recherche'),lib:tx('Bibliothèque'),stat
 const STATUS={todo:tx('À lire'),reading:tx('En cours'),done:tx('Lu'),stopped:tx('Abandonné')};
 const pad=n=>String(n).padStart(2,'0'),dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>dayKey(new Date()),dateOf=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));
 const shift=(k,n)=>{const d=dateOf(k);d.setDate(d.getDate()+n);return dayKey(d)};
-const fmt=(k,o)=>dateOf(k).toLocaleDateString(tx.loc,o),num=n=>Number(n).toLocaleString(tx.loc),pl=(n,a,b=a+'s')=>num(n)+' '+tx(tx.un(n)?a:b),cap=s=>s[0].toUpperCase()+s.slice(1);
+/* en français, le premier du mois s'écrit « 1er » */
+const fmt=(k,o)=>{const t=dateOf(k).toLocaleDateString(tx.loc,o);return tx.code==='fr'&&o?.day?t.replace(/(^|\D)1 (?=\p{L})/u,(m,a)=>a+'1er '):t},num=n=>Number(n).toLocaleString(tx.loc),pl=(n,a,b=a+'s')=>num(n)+' '+tx(tx.un(n)?a:b),cap=s=>s[0].toUpperCase()+s.slice(1);
 const plain=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /* espaces insécables à la française : « ? », « ! » ou « » » ne passent jamais seuls à la ligne */
 const fine=tx.code==='fr'?t=>t.replace(/ (?=[!?:;»])/g,'\u00a0').replace(/« /g,'«\u00a0'):t=>t.replace(/(\d) %/g,'$1%'),tidy=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(/[!?:;«»%]/.test(n.data)&&!n.parentNode.closest('textarea,option')){const t=fine(n.data);if(t!==n.data)n.data=t}}};
@@ -577,7 +578,7 @@ try{badges=globalThis.Badges?.({$,esc,show,head,dlg,num,pl,fmt,today,shift,tidy,
   reprise:()=>{if(!toast.hidden)toastTimer=setTimeout(()=>toast.hidden=true,7000)}})??null}catch(e){console.error(e)}
 start();
 /* mise à jour toute seule : l'iPhone garde l'application en mémoire, donc on compare la version à chaque retour */
-const V='20261227214500';let looked=0;
+const V='20261228080000';let looked=0;
 const freshen=async()=>{if(document.hidden||!navigator.onLine||Date.now()-looked<30000)return;looked=Date.now();try{const n=(await(await fetch('./',{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];if(!n||n===V||sessionStorage.getItem('maj')===n)return;
   if(document.querySelector('dialog[open]')||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.closest('dialog'))){looked=0;return}sessionStorage.setItem('maj',n);location.reload()}catch{}};
 document.addEventListener('visibilitychange',freshen);addEventListener('pageshow',freshen);setInterval(freshen,60000);setTimeout(freshen,1500);
