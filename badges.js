@@ -99,7 +99,7 @@ const verifier=()=>{const{prefs,books}=app.data();
 const changed=()=>{clearTimeout(t);t=setTimeout(verifier,450)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)changed()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tous-badges')ouvrir();else if(b.dataset.badge&&Object.hasOwn(B,b.dataset.badge)){file=[b.dataset.badge];fete=false;montrer()}});
-/* les badges gagnés pendant un mois ou une année, pour le grimoire du bilan */
+/* les badges gagnés pendant un mois ou une année, pour le bilan */
 const periode=k=>{const R=calcul();return IDS.filter(i=>R[i].t.some(d=>d.startsWith(k))).map(i=>({id:i,nom:B[i][1]}))};
 return{panneau,changed,calcul,periode}};
 globalThis.Badges.clean=d=>{const o={};if(d?.duos&&typeof d.duos==='object')for(const[k,v]of Object.entries(d.duos).slice(0,500))if(/^[\w-]{1,60}$/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(v))o[k]=v;return Object.keys(o).length?{duos:o}:{}};

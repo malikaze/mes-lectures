@@ -12,7 +12,7 @@ const STYLE={
 /* largeur sur hauteur, puis hauteur sur l'étagère */
 const DECO={dragon:[tx('Dragon'),.875,120],vase:[tx('Vase de fleurs séchées'),.672,122],couronne:[tx('Couronne'),1.564,58],cristal:[tx('Boule de cristal'),.739,92],potions:[tx('Potions'),1.054,82],lanterne:[tx('Lanterne'),.52,108],bougies:[tx('Bougies'),.94,84],bouquet:[tx('Bouquet de roses'),.738,120],cloche:[tx('Rose sous cloche'),.581,112],chat:[tx('Chat'),.717,96],plante:[tx('Plante'),.997,106],sablier:[tx('Sablier'),.542,84],globe:[tx('Globe'),.689,106],lampe:[tx('Lampe'),.859,100],fusee:[tx('Fusée'),.463,114],loupe:[tx('Loupe et empreintes'),.932,84]};
 const COLL={tous:tx('Tous mes livres'),reading:tx('En cours'),todo:tx('À lire'),done:tx('Lus'),stopped:tx('Abandonnés')};
-const me=()=>p().shelf??={},style=()=>Object.hasOwn(STYLE,me().s)?me().s:'fantasy';
+const me=()=>p().shelf??={},style=()=>pret??(Object.hasOwn(STYLE,me().s)?me().s:'fantasy');let pret=null;
 let coll='tous',node=null,rows=[],els=new Map(),U=1,drag=null,range=null,mute=0;
 
 /* ---------- mesures, en unités : 390 = largeur de l'étagère ---------- */
@@ -35,7 +35,7 @@ const auto=(B,by='auteur')=>{const l=Object.values(B),t=b=>plain(b.title),out=[]
   const D=STYLE[style()].deco.slice(0,Math.max(3,Math.min(5,Math.ceil(l.length/6)))),o=out.map(x=>x.k);D.forEach((d,i)=>o.splice(Math.min(o.length,2+i*Math.max(3,Math.round((o.length+D.length)/D.length))),0,'*'+d));
   const R=[[]];for(const k of o){const r=R.at(-1);if(r.length&&groups([...r,parse(k)],B).w>WIDE)R.push([parse(k)]);else r.push(parse(k))}return R};
 /* l'étagère Romance n'a plus de roses : les anciens objets posés laissent leur place, une seule fois ; ils restent dans Déco */
-const sansRoses=()=>{const m=me();if(style()!=='romance'||m.lib)return;m.lib=1;for(const k in m.r??{}){const R=m.r[k];if(!Array.isArray(R))continue;const la=new Set(R.flat());m.r[k]=R.map(r=>Array.isArray(r)?r.map(x=>{const n={'*bouquet':'*lampe','*cloche':'*globe'}[x];return!n?x:la.has(n)?null:n}).filter(Boolean):r)}app.save()};
+const sansRoses=()=>{const m=me();if(pret||style()!=='romance'||m.lib)return;m.lib=1;for(const k in m.r??{}){const R=m.r[k];if(!Array.isArray(R))continue;const la=new Set(R.flat());m.r[k]=R.map(r=>Array.isArray(r)?r.map(x=>{const n={'*bouquet':'*lampe','*cloche':'*globe'}[x];return!n?x:la.has(n)?null:n}).filter(Boolean):r)}app.save()};
 const load=()=>{sansRoses();const B=books(),s=me().r?.[coll];if(!s)return fit(auto(B),B);const seen=new Set(),R=s.filter(Array.isArray).map(r=>r.map(parse).filter(i=>{const id=i.d??i.id;if(seen.has(id)||!(i.d?Object.hasOwn(DECO,i.d):Object.hasOwn(B,i.id)))return false;return seen.add(id)}));
   const more=Object.keys(B).filter(id=>!seen.has(id)).map(id=>({k:id+'|t',id,p:'t'}));if(more.length){let r=R.findLastIndex(r=>r.length);if(r<0)r=0;(R[r]??=[]).push(...more)}return fit(R,B)};
 const keep=()=>{(me().r??={})[coll]=rows.map(r=>r.map(i=>i.k));while(me().r[coll].length>1&&!me().r[coll].at(-1).length)me().r[coll].pop();app.save()};
@@ -119,7 +119,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ranger-pag
 /* la porte est chargée d'avance pour s'ouvrir sans attendre */
 let ready='';const ahead=()=>{const k=style();if(ready===k)return;ready=k;for(const n of['cadre','battants','haut','rang1'])new Image().src=IMG+k+'-'+n+'.webp'};
 const mount=tab=>{if(tab==='read')for(const e of document.querySelectorAll('#view .today .spine[data-open]')){const b=app.book(e.dataset.open);if(b)TR.put(e,b,e.clientWidth*.7,e.clientHeight*.7,1/.7,false)}if(me().on||tab==='lib')setTimeout(ahead,600);const on=tab==='lib'&&!!me().on,s=STYLE[style()];document.body.dataset.shelf=on?style():'';document.body.classList.toggle('sombre',on&&!!s.clair);if(!on){node=null;return}const slot=$('#shelf-ici');node=document.createElement('div');slot.replaceWith(node);paint()};
-return{outils:{TR,STYLE,DECO,size},get style(){return style()},get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(COLL,s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
+/* l'étagère telle qu'elle est rangée, avec le livre du bilan glissé dans une rangée bien visible : pour l'animation de bilan.js. Rien n'est enregistré. Sans style choisi, la librairie en bois clair */
+const tableau=()=>{const avant=coll,choisi=Object.hasOwn(STYLE,me().s??''),s=choisi?me().s:'romance';coll='tous';pret=s;try{const B={...books(),'~bilan':{id:'~bilan',title:'',author:'',pages:400}},R=load().slice(0,5).map(r=>[...r]),n=i=>R[i]?.length??0,j=n(1)>2?1:n(0)?0:1,r=R[j];
+  let i=Math.ceil(r.length/2);while(i<r.length&&r[i-1]?.p==='c'&&r[i].p==='c')i++;r.splice(i,0,{k:'~bilan|t',id:'~bilan',p:'t'});
+  const poses=[];fit(R,B).forEach((r,j)=>groups(r,B).forEach(g=>{let up=0;for(const q of g.l){poses.push({x:LEFT+g.x+(g.w-q.w)/2*(g.pile?.4:0),y:(j+1)*ROW-FLOOR-up-q.h,w:q.w,h:q.h,p:q.it.p,d:q.it.d,b:B[q.it.id],bilan:q.it.id==='~bilan'});up+=q.h}}));
+  return{style:s,sombre:!!STYLE[s].clair,haut:STYLE[s].haut,rangs:STYLE[s].rangs??1,poses}}finally{coll=avant;pret=null}};
+return{tableau,outils:{TR,STYLE,DECO,size},get style(){return style()},get on(){return!!me().on},get busy(){return!!drag?.on||!!range},choice,lib:()=>choice()+'<div id="shelf-ici"></div>',mount,blocs,enter:()=>{coll='tous';if(me().on)door()},pick:s=>{if(Object.hasOwn(COLL,s))queueMicrotask(()=>{if(coll!==s){coll=s;if(node?.isConnected)paint()}})}};
 };
 /* ce qui vient d'une sauvegarde est vérifié avant d'être gardé */
 globalThis.Etageres.clean=d=>{const o={},ok=/^([\w-]{1,60}\|[tfc]|\*[a-z]{1,20})$/,word=/^[a-z]{1,20}$/,s=d?.shelf,b=d?.blocs;
